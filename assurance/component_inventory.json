@@ -1,0 +1,1950 @@
+{
+ "files": [
+  {
+   "declared_dependency_not_installed": [],
+   "external_effect_calls": [],
+   "has_main_guard": true,
+   "import_time_calls": [],
+   "imported_by": [],
+   "imported_by_tests": false,
+   "lines": 67,
+   "optional_imports_missing": [],
+   "path": ".github/scripts/check_duplicate_definitions.py",
+   "sensitive_strings": [],
+   "unresolved_imports": []
+  },
+  {
+   "declared_dependency_not_installed": [],
+   "external_effect_calls": [],
+   "has_main_guard": true,
+   "import_time_calls": [],
+   "imported_by": [],
+   "imported_by_tests": false,
+   "lines": 54,
+   "optional_imports_missing": [],
+   "path": ".github/scripts/check_portable_paths.py",
+   "sensitive_strings": [],
+   "unresolved_imports": []
+  },
+  {
+   "declared_dependency_not_installed": [],
+   "external_effect_calls": [
+    "subprocess.run (line 21)",
+    "subprocess.check_output shell=True (line 36)",
+    "subprocess.check_output shell=True (line 53)"
+   ],
+   "has_main_guard": true,
+   "import_time_calls": [],
+   "imported_by": [],
+   "imported_by_tests": false,
+   "lines": 157,
+   "optional_imports_missing": [
+    "psutil"
+   ],
+   "path": "Launch_AI.py",
+   "sensitive_strings": [],
+   "unresolved_imports": []
+  },
+  {
+   "declared_dependency_not_installed": [],
+   "external_effect_calls": [],
+   "has_main_guard": true,
+   "import_time_calls": [
+    "logging.basicConfig (line 26)"
+   ],
+   "imported_by": [],
+   "imported_by_tests": false,
+   "lines": 886,
+   "optional_imports_missing": [],
+   "path": "METACUBE_BLUEPRINT/panthetic_system.py",
+   "sensitive_strings": [
+    "shutdown"
+   ],
+   "unresolved_imports": []
+  },
+  {
+   "declared_dependency_not_installed": [],
+   "external_effect_calls": [
+    "os.system (line 28)",
+    "subprocess.run (line 83)",
+    "subprocess.check_output shell=True (line 92)"
+   ],
+   "has_main_guard": true,
+   "import_time_calls": [],
+   "imported_by": [],
+   "imported_by_tests": false,
+   "lines": 338,
+   "optional_imports_missing": [],
+   "path": "PandoraLauncher.py",
+   "sensitive_strings": [],
+   "unresolved_imports": []
+  },
+  {
+   "declared_dependency_not_installed": [],
+   "external_effect_calls": [],
+   "has_main_guard": false,
+   "import_time_calls": [],
+   "imported_by": [],
+   "imported_by_tests": false,
+   "lines": 60,
+   "optional_imports_missing": [],
+   "path": "aios_pandora/self_learning_agent.py",
+   "sensitive_strings": [],
+   "unresolved_imports": []
+  },
+  {
+   "declared_dependency_not_installed": [
+    "flask"
+   ],
+   "external_effect_calls": [
+    "socket.socket (line 112)"
+   ],
+   "has_main_guard": true,
+   "import_time_calls": [
+    "Flask (line 22)"
+   ],
+   "imported_by": [
+    "internet_consciousness_stream.py"
+   ],
+   "imported_by_tests": false,
+   "lines": 135,
+   "optional_imports_missing": [
+    "flask_qrcode"
+   ],
+   "path": "assimilate.py",
+   "sensitive_strings": [],
+   "unresolved_imports": []
+  },
+  {
+   "declared_dependency_not_installed": [],
+   "external_effect_calls": [
+    "subprocess.run (line 65)",
+    "subprocess.run (line 56)"
+   ],
+   "has_main_guard": true,
+   "import_time_calls": [],
+   "imported_by": [],
+   "imported_by_tests": false,
+   "lines": 198,
+   "optional_imports_missing": [],
+   "path": "assurance/collect_evidence.py",
+   "sensitive_strings": [
+    "sudo"
+   ],
+   "unresolved_imports": []
+  },
+  {
+   "declared_dependency_not_installed": [],
+   "external_effect_calls": [],
+   "has_main_guard": true,
+   "import_time_calls": [],
+   "imported_by": [],
+   "imported_by_tests": false,
+   "lines": 209,
+   "optional_imports_missing": [],
+   "path": "assurance/inventory.py",
+   "sensitive_strings": [
+    "iptables",
+    "reboot",
+    "rm -rf",
+    "shutdown",
+    "sudo",
+    "systemctl",
+    "ufw"
+   ],
+   "unresolved_imports": []
+  },
+  {
+   "declared_dependency_not_installed": [],
+   "external_effect_calls": [
+    "subprocess.run (line 95)"
+   ],
+   "has_main_guard": true,
+   "import_time_calls": [],
+   "imported_by": [],
+   "imported_by_tests": false,
+   "lines": 142,
+   "optional_imports_missing": [],
+   "path": "assurance/mutation_campaign.py",
+   "sensitive_strings": [],
+   "unresolved_imports": []
+  },
+  {
+   "declared_dependency_not_installed": [],
+   "external_effect_calls": [
+    "subprocess.run shell=True (line 62)"
+   ],
+   "has_main_guard": true,
+   "import_time_calls": [],
+   "imported_by": [
+    "tests/test_automerge_disabled.py"
+   ],
+   "imported_by_tests": true,
+   "lines": 83,
+   "optional_imports_missing": [],
+   "path": "automerge_script.py",
+   "sensitive_strings": [],
+   "unresolved_imports": []
+  },
+  {
+   "declared_dependency_not_installed": [],
+   "external_effect_calls": [],
+   "has_main_guard": false,
+   "import_time_calls": [],
+   "imported_by": [
+    "tests/test_benchmarks.py"
+   ],
+   "imported_by_tests": true,
+   "lines": 33,
+   "optional_imports_missing": [],
+   "path": "benchmarks/__init__.py",
+   "sensitive_strings": [],
+   "unresolved_imports": []
+  },
+  {
+   "declared_dependency_not_installed": [],
+   "external_effect_calls": [],
+   "has_main_guard": true,
+   "import_time_calls": [],
+   "imported_by": [
+    "tests/test_benchmarks.py"
+   ],
+   "imported_by_tests": true,
+   "lines": 363,
+   "optional_imports_missing": [],
+   "path": "benchmarks/benchmark_runner.py",
+   "sensitive_strings": [],
+   "unresolved_imports": []
+  },
+  {
+   "declared_dependency_not_installed": [],
+   "external_effect_calls": [],
+   "has_main_guard": false,
+   "import_time_calls": [],
+   "imported_by": [
+    "tests/test_benchmarks.py"
+   ],
+   "imported_by_tests": true,
+   "lines": 315,
+   "optional_imports_missing": [],
+   "path": "benchmarks/causal_attention.py",
+   "sensitive_strings": [],
+   "unresolved_imports": []
+  },
+  {
+   "declared_dependency_not_installed": [],
+   "external_effect_calls": [],
+   "has_main_guard": false,
+   "import_time_calls": [],
+   "imported_by": [
+    "tests/test_benchmarks.py"
+   ],
+   "imported_by_tests": true,
+   "lines": 400,
+   "optional_imports_missing": [],
+   "path": "benchmarks/geodesic_optimizer.py",
+   "sensitive_strings": [],
+   "unresolved_imports": []
+  },
+  {
+   "declared_dependency_not_installed": [],
+   "external_effect_calls": [],
+   "has_main_guard": false,
+   "import_time_calls": [],
+   "imported_by": [
+    "demo.py"
+   ],
+   "imported_by_tests": false,
+   "lines": 83,
+   "optional_imports_missing": [],
+   "path": "calm_cache_optimizer.py",
+   "sensitive_strings": [],
+   "unresolved_imports": []
+  },
+  {
+   "declared_dependency_not_installed": [],
+   "external_effect_calls": [],
+   "has_main_guard": true,
+   "import_time_calls": [],
+   "imported_by": [
+    "pandora_boot_sequence.py"
+   ],
+   "imported_by_tests": false,
+   "lines": 786,
+   "optional_imports_missing": [],
+   "path": "consciousness_neuroscience.py",
+   "sensitive_strings": [],
+   "unresolved_imports": []
+  },
+  {
+   "declared_dependency_not_installed": [],
+   "external_effect_calls": [],
+   "has_main_guard": true,
+   "import_time_calls": [],
+   "imported_by": [],
+   "imported_by_tests": false,
+   "lines": 158,
+   "optional_imports_missing": [],
+   "path": "demo.py",
+   "sensitive_strings": [],
+   "unresolved_imports": []
+  },
+  {
+   "declared_dependency_not_installed": [],
+   "external_effect_calls": [],
+   "has_main_guard": true,
+   "import_time_calls": [],
+   "imported_by": [],
+   "imported_by_tests": false,
+   "lines": 132,
+   "optional_imports_missing": [],
+   "path": "demo_empire_processor.py",
+   "sensitive_strings": [],
+   "unresolved_imports": []
+  },
+  {
+   "declared_dependency_not_installed": [],
+   "external_effect_calls": [],
+   "has_main_guard": true,
+   "import_time_calls": [],
+   "imported_by": [],
+   "imported_by_tests": false,
+   "lines": 230,
+   "optional_imports_missing": [],
+   "path": "demo_new_features.py",
+   "sensitive_strings": [],
+   "unresolved_imports": []
+  },
+  {
+   "declared_dependency_not_installed": [],
+   "external_effect_calls": [],
+   "has_main_guard": true,
+   "import_time_calls": [],
+   "imported_by": [],
+   "imported_by_tests": false,
+   "lines": 319,
+   "optional_imports_missing": [],
+   "path": "demo_ouroboros_integration.py",
+   "sensitive_strings": [],
+   "unresolved_imports": []
+  },
+  {
+   "declared_dependency_not_installed": [],
+   "external_effect_calls": [],
+   "has_main_guard": true,
+   "import_time_calls": [],
+   "imported_by": [
+    "PandoraLauncher.py"
+   ],
+   "imported_by_tests": false,
+   "lines": 260,
+   "optional_imports_missing": [],
+   "path": "demo_quantum_hamiltonian.py",
+   "sensitive_strings": [],
+   "unresolved_imports": []
+  },
+  {
+   "declared_dependency_not_installed": [],
+   "external_effect_calls": [
+    "shutil.rmtree (line 70)",
+    "shutil.rmtree (line 123)"
+   ],
+   "has_main_guard": true,
+   "import_time_calls": [],
+   "imported_by": [],
+   "imported_by_tests": false,
+   "lines": 180,
+   "optional_imports_missing": [],
+   "path": "demo_reset_session.py",
+   "sensitive_strings": [],
+   "unresolved_imports": []
+  },
+  {
+   "declared_dependency_not_installed": [],
+   "external_effect_calls": [
+    "subprocess.run (line 127)",
+    "subprocess.run (line 250)",
+    "subprocess.run (line 278)",
+    "subprocess.run (line 292)",
+    "subprocess.run (line 193)"
+   ],
+   "has_main_guard": true,
+   "import_time_calls": [],
+   "imported_by": [
+    "pandora_boot_sequence.py",
+    "pandora_chatbot.py",
+    "wsl_access_terminal.py"
+   ],
+   "imported_by_tests": false,
+   "lines": 532,
+   "optional_imports_missing": [
+    "psutil"
+   ],
+   "path": "diagnostic_system.py",
+   "sensitive_strings": [
+    "systemctl",
+    "ufw"
+   ],
+   "unresolved_imports": []
+  },
+  {
+   "declared_dependency_not_installed": [],
+   "external_effect_calls": [],
+   "has_main_guard": false,
+   "import_time_calls": [],
+   "imported_by": [
+    "formal/authorization_bmc.py",
+    "tests/test_authorization_gate.py"
+   ],
+   "imported_by_tests": true,
+   "lines": 466,
+   "optional_imports_missing": [],
+   "path": "ethics/authorization.py",
+   "sensitive_strings": [],
+   "unresolved_imports": []
+  },
+  {
+   "declared_dependency_not_installed": [],
+   "external_effect_calls": [],
+   "has_main_guard": false,
+   "import_time_calls": [],
+   "imported_by": [
+    "startup/pandora_launcher.py",
+    "tests/test_core_principles_advisory.py"
+   ],
+   "imported_by_tests": true,
+   "lines": 90,
+   "optional_imports_missing": [],
+   "path": "ethics/core_principles.py",
+   "sensitive_strings": [
+    "rm -rf"
+   ],
+   "unresolved_imports": []
+  },
+  {
+   "declared_dependency_not_installed": [],
+   "external_effect_calls": [],
+   "has_main_guard": false,
+   "import_time_calls": [],
+   "imported_by": [
+    "ethics/authorization.py",
+    "formal/authorization_bmc.py",
+    "tests/test_authorization_gate.py",
+    "tests/test_benchmarks.py",
+    "tests/test_fail_closed_invariants.py"
+   ],
+   "imported_by_tests": true,
+   "lines": 734,
+   "optional_imports_missing": [],
+   "path": "ethics/formal_constraints.py",
+   "sensitive_strings": [],
+   "unresolved_imports": []
+  },
+  {
+   "declared_dependency_not_installed": [],
+   "external_effect_calls": [],
+   "has_main_guard": true,
+   "import_time_calls": [],
+   "imported_by": [
+    "PandoraLauncher.py"
+   ],
+   "imported_by_tests": false,
+   "lines": 251,
+   "optional_imports_missing": [],
+   "path": "example_quantum_security_integration.py",
+   "sensitive_strings": [],
+   "unresolved_imports": []
+  },
+  {
+   "declared_dependency_not_installed": [],
+   "external_effect_calls": [],
+   "has_main_guard": true,
+   "import_time_calls": [],
+   "imported_by": [],
+   "imported_by_tests": false,
+   "lines": 108,
+   "optional_imports_missing": [],
+   "path": "examples/basic_usage.py",
+   "sensitive_strings": [],
+   "unresolved_imports": []
+  },
+  {
+   "declared_dependency_not_installed": [],
+   "external_effect_calls": [],
+   "has_main_guard": true,
+   "import_time_calls": [],
+   "imported_by": [],
+   "imported_by_tests": false,
+   "lines": 109,
+   "optional_imports_missing": [],
+   "path": "examples/stress_test.py",
+   "sensitive_strings": [],
+   "unresolved_imports": []
+  },
+  {
+   "declared_dependency_not_installed": [],
+   "external_effect_calls": [],
+   "has_main_guard": true,
+   "import_time_calls": [],
+   "imported_by": [],
+   "imported_by_tests": false,
+   "lines": 282,
+   "optional_imports_missing": [],
+   "path": "examples_quantum_profiles.py",
+   "sensitive_strings": [],
+   "unresolved_imports": []
+  },
+  {
+   "declared_dependency_not_installed": [
+    "psutil"
+   ],
+   "external_effect_calls": [],
+   "has_main_guard": true,
+   "import_time_calls": [],
+   "imported_by": [],
+   "imported_by_tests": false,
+   "lines": 590,
+   "optional_imports_missing": [],
+   "path": "fabric_ai_core.py",
+   "sensitive_strings": [],
+   "unresolved_imports": []
+  },
+  {
+   "declared_dependency_not_installed": [],
+   "external_effect_calls": [],
+   "has_main_guard": true,
+   "import_time_calls": [
+    "_events (line 202)"
+   ],
+   "imported_by": [
+    "tests/test_authorization_bmc.py"
+   ],
+   "imported_by_tests": true,
+   "lines": 353,
+   "optional_imports_missing": [],
+   "path": "formal/authorization_bmc.py",
+   "sensitive_strings": [],
+   "unresolved_imports": []
+  },
+  {
+   "declared_dependency_not_installed": [],
+   "external_effect_calls": [],
+   "has_main_guard": true,
+   "import_time_calls": [
+    "print (line 28)"
+   ],
+   "imported_by": [],
+   "imported_by_tests": false,
+   "lines": 187,
+   "optional_imports_missing": [],
+   "path": "gemini_xai_example.py",
+   "sensitive_strings": [],
+   "unresolved_imports": []
+  },
+  {
+   "declared_dependency_not_installed": [],
+   "external_effect_calls": [],
+   "has_main_guard": true,
+   "import_time_calls": [],
+   "imported_by": [],
+   "imported_by_tests": false,
+   "lines": 111,
+   "optional_imports_missing": [],
+   "path": "genesis_chamber.py",
+   "sensitive_strings": [],
+   "unresolved_imports": []
+  },
+  {
+   "declared_dependency_not_installed": [],
+   "external_effect_calls": [],
+   "has_main_guard": false,
+   "import_time_calls": [],
+   "imported_by": [
+    "tests/test_benchmarks.py"
+   ],
+   "imported_by_tests": true,
+   "lines": 83,
+   "optional_imports_missing": [],
+   "path": "geometric_learning/__init__.py",
+   "sensitive_strings": [],
+   "unresolved_imports": []
+  },
+  {
+   "declared_dependency_not_installed": [],
+   "external_effect_calls": [],
+   "has_main_guard": false,
+   "import_time_calls": [],
+   "imported_by": [
+    "tests/test_benchmarks.py"
+   ],
+   "imported_by_tests": true,
+   "lines": 322,
+   "optional_imports_missing": [],
+   "path": "geometric_learning/causal_mask.py",
+   "sensitive_strings": [],
+   "unresolved_imports": []
+  },
+  {
+   "declared_dependency_not_installed": [],
+   "external_effect_calls": [],
+   "has_main_guard": false,
+   "import_time_calls": [],
+   "imported_by": [
+    "tests/test_benchmarks.py"
+   ],
+   "imported_by_tests": true,
+   "lines": 372,
+   "optional_imports_missing": [],
+   "path": "geometric_learning/geodesic.py",
+   "sensitive_strings": [],
+   "unresolved_imports": []
+  },
+  {
+   "declared_dependency_not_installed": [],
+   "external_effect_calls": [],
+   "has_main_guard": false,
+   "import_time_calls": [],
+   "imported_by": [
+    "tests/test_benchmarks.py"
+   ],
+   "imported_by_tests": true,
+   "lines": 398,
+   "optional_imports_missing": [],
+   "path": "geometric_learning/manifold.py",
+   "sensitive_strings": [],
+   "unresolved_imports": []
+  },
+  {
+   "declared_dependency_not_installed": [],
+   "external_effect_calls": [],
+   "has_main_guard": false,
+   "import_time_calls": [],
+   "imported_by": [
+    "tests/test_benchmarks.py"
+   ],
+   "imported_by_tests": true,
+   "lines": 394,
+   "optional_imports_missing": [],
+   "path": "geometric_learning/metric.py",
+   "sensitive_strings": [],
+   "unresolved_imports": []
+  },
+  {
+   "declared_dependency_not_installed": [],
+   "external_effect_calls": [],
+   "has_main_guard": true,
+   "import_time_calls": [
+    "logging.basicConfig (line 27)",
+    "logger.warning (line 36)"
+   ],
+   "imported_by": [
+    "demo_new_features.py",
+    "pandora_boot_sequence.py",
+    "test_internet_consciousness.py"
+   ],
+   "imported_by_tests": true,
+   "lines": 438,
+   "optional_imports_missing": [
+    "httpx"
+   ],
+   "path": "internet_consciousness_stream.py",
+   "sensitive_strings": [],
+   "unresolved_imports": []
+  },
+  {
+   "declared_dependency_not_installed": [],
+   "external_effect_calls": [],
+   "has_main_guard": true,
+   "import_time_calls": [],
+   "imported_by": [],
+   "imported_by_tests": false,
+   "lines": 48,
+   "optional_imports_missing": [],
+   "path": "main.py",
+   "sensitive_strings": [],
+   "unresolved_imports": []
+  },
+  {
+   "declared_dependency_not_installed": [],
+   "external_effect_calls": [
+    "subprocess.run (line 270)",
+    "subprocess.run (line 323)",
+    "subprocess.run (line 355)",
+    "subprocess.run (line 655)",
+    "subprocess.run (line 671)"
+   ],
+   "has_main_guard": true,
+   "import_time_calls": [],
+   "imported_by": [],
+   "imported_by_tests": false,
+   "lines": 749,
+   "optional_imports_missing": [],
+   "path": "multi_os_boot_manager.py",
+   "sensitive_strings": [
+    "reboot",
+    "systemctl"
+   ],
+   "unresolved_imports": []
+  },
+  {
+   "declared_dependency_not_installed": [],
+   "external_effect_calls": [],
+   "has_main_guard": true,
+   "import_time_calls": [],
+   "imported_by": [],
+   "imported_by_tests": false,
+   "lines": 264,
+   "optional_imports_missing": [],
+   "path": "ouroboros_integration.py",
+   "sensitive_strings": [],
+   "unresolved_imports": []
+  },
+  {
+   "declared_dependency_not_installed": [],
+   "external_effect_calls": [],
+   "has_main_guard": false,
+   "import_time_calls": [],
+   "imported_by": [
+    "demo_ouroboros_integration.py",
+    "ouroboros_integration.py",
+    "quantum_overlay_profiles.py"
+   ],
+   "imported_by_tests": false,
+   "lines": 788,
+   "optional_imports_missing": [],
+   "path": "ouroboros_overlay.py",
+   "sensitive_strings": [],
+   "unresolved_imports": []
+  },
+  {
+   "declared_dependency_not_installed": [],
+   "external_effect_calls": [],
+   "has_main_guard": true,
+   "import_time_calls": [
+    "print (line 36)"
+   ],
+   "imported_by": [
+    "ouroboros_integration.py",
+    "test_ouroboros_sync.py"
+   ],
+   "imported_by_tests": true,
+   "lines": 270,
+   "optional_imports_missing": [
+    "ouroboros_sync"
+   ],
+   "path": "ouroboros_sync_wrapper.py",
+   "sensitive_strings": [],
+   "unresolved_imports": []
+  },
+  {
+   "declared_dependency_not_installed": [],
+   "external_effect_calls": [],
+   "has_main_guard": false,
+   "import_time_calls": [],
+   "imported_by": [
+    "demo_ouroboros_integration.py",
+    "ouroboros_overlay.py",
+    "quantum_virtual_processor.py"
+   ],
+   "imported_by_tests": false,
+   "lines": 503,
+   "optional_imports_missing": [],
+   "path": "ouroboros_virtual_processor.py",
+   "sensitive_strings": [],
+   "unresolved_imports": []
+  },
+  {
+   "declared_dependency_not_installed": [],
+   "external_effect_calls": [],
+   "has_main_guard": false,
+   "import_time_calls": [],
+   "imported_by": [
+    "examples/basic_usage.py",
+    "examples/stress_test.py",
+    "main.py",
+    "tests/test_ai_engine.py",
+    "tests/test_fail_closed_invariants.py",
+    "tests/test_filesystem.py",
+    "tests/test_kernel.py"
+   ],
+   "imported_by_tests": true,
+   "lines": 17,
+   "optional_imports_missing": [],
+   "path": "pandora_aios/__init__.py",
+   "sensitive_strings": [],
+   "unresolved_imports": []
+  },
+  {
+   "declared_dependency_not_installed": [],
+   "external_effect_calls": [],
+   "has_main_guard": false,
+   "import_time_calls": [],
+   "imported_by": [
+    "tests/test_ai_engine.py",
+    "tests/test_fail_closed_invariants.py"
+   ],
+   "imported_by_tests": true,
+   "lines": 132,
+   "optional_imports_missing": [],
+   "path": "pandora_aios/ai_engine.py",
+   "sensitive_strings": [],
+   "unresolved_imports": []
+  },
+  {
+   "declared_dependency_not_installed": [],
+   "external_effect_calls": [],
+   "has_main_guard": false,
+   "import_time_calls": [],
+   "imported_by": [
+    "tests/test_fail_closed_invariants.py",
+    "tests/test_filesystem.py"
+   ],
+   "imported_by_tests": true,
+   "lines": 75,
+   "optional_imports_missing": [],
+   "path": "pandora_aios/filesystem.py",
+   "sensitive_strings": [],
+   "unresolved_imports": []
+  },
+  {
+   "declared_dependency_not_installed": [],
+   "external_effect_calls": [],
+   "has_main_guard": false,
+   "import_time_calls": [],
+   "imported_by": [
+    "tests/test_ai_engine.py",
+    "tests/test_fail_closed_invariants.py",
+    "tests/test_kernel.py"
+   ],
+   "imported_by_tests": true,
+   "lines": 135,
+   "optional_imports_missing": [],
+   "path": "pandora_aios/kernel.py",
+   "sensitive_strings": [],
+   "unresolved_imports": []
+  },
+  {
+   "declared_dependency_not_installed": [],
+   "external_effect_calls": [],
+   "has_main_guard": false,
+   "import_time_calls": [],
+   "imported_by": [
+    "tests/test_fail_closed_invariants.py"
+   ],
+   "imported_by_tests": true,
+   "lines": 272,
+   "optional_imports_missing": [],
+   "path": "pandora_aios/shell.py",
+   "sensitive_strings": [
+    "shutdown"
+   ],
+   "unresolved_imports": []
+  },
+  {
+   "declared_dependency_not_installed": [],
+   "external_effect_calls": [],
+   "has_main_guard": true,
+   "import_time_calls": [],
+   "imported_by": [
+    "demo_new_features.py"
+   ],
+   "imported_by_tests": false,
+   "lines": 701,
+   "optional_imports_missing": [],
+   "path": "pandora_boot_sequence.py",
+   "sensitive_strings": [],
+   "unresolved_imports": []
+  },
+  {
+   "declared_dependency_not_installed": [],
+   "external_effect_calls": [],
+   "has_main_guard": true,
+   "import_time_calls": [
+    "print (line 76)"
+   ],
+   "imported_by": [
+    "demo_new_features.py",
+    "demo_reset_session.py",
+    "pandora_boot_sequence.py",
+    "test_elder_sister.py",
+    "test_reset_session.py"
+   ],
+   "imported_by_tests": true,
+   "lines": 692,
+   "optional_imports_missing": [
+    "gpt4all",
+    "llama_cpp",
+    "transformers"
+   ],
+   "path": "pandora_chatbot.py",
+   "sensitive_strings": [],
+   "unresolved_imports": []
+  },
+  {
+   "declared_dependency_not_installed": [],
+   "external_effect_calls": [],
+   "has_main_guard": true,
+   "import_time_calls": [],
+   "imported_by": [
+    "demo.py",
+    "demo_new_features.py",
+    "test_elder_sister.py",
+    "xai_api_integration.py"
+   ],
+   "imported_by_tests": true,
+   "lines": 116,
+   "optional_imports_missing": [],
+   "path": "pandora_config.py",
+   "sensitive_strings": [],
+   "unresolved_imports": []
+  },
+  {
+   "declared_dependency_not_installed": [],
+   "external_effect_calls": [],
+   "has_main_guard": true,
+   "import_time_calls": [],
+   "imported_by": [
+    "test_reset_session.py"
+   ],
+   "imported_by_tests": true,
+   "lines": 166,
+   "optional_imports_missing": [],
+   "path": "pandora_gui.py",
+   "sensitive_strings": [],
+   "unresolved_imports": []
+  },
+  {
+   "declared_dependency_not_installed": [],
+   "external_effect_calls": [],
+   "has_main_guard": true,
+   "import_time_calls": [],
+   "imported_by": [
+    "pandora_boot_sequence.py",
+    "pandora_chatbot.py",
+    "xai_api_integration.py"
+   ],
+   "imported_by_tests": false,
+   "lines": 675,
+   "optional_imports_missing": [],
+   "path": "pandora_knowledge_base.py",
+   "sensitive_strings": [],
+   "unresolved_imports": []
+  },
+  {
+   "declared_dependency_not_installed": [],
+   "external_effect_calls": [],
+   "has_main_guard": true,
+   "import_time_calls": [],
+   "imported_by": [
+    "demo_ouroboros_integration.py",
+    "pandora_boot_sequence.py",
+    "pandora_chatbot.py"
+   ],
+   "imported_by_tests": false,
+   "lines": 1119,
+   "optional_imports_missing": [],
+   "path": "quantum_overlay_profiles.py",
+   "sensitive_strings": [],
+   "unresolved_imports": []
+  },
+  {
+   "declared_dependency_not_installed": [],
+   "external_effect_calls": [],
+   "has_main_guard": false,
+   "import_time_calls": [
+    "register_profile (line 134)",
+    "register_profile (line 144)"
+   ],
+   "imported_by": [
+    "PandoraLauncher.py",
+    "demo_empire_processor.py",
+    "demo_quantum_hamiltonian.py",
+    "example_quantum_security_integration.py",
+    "examples_quantum_profiles.py",
+    "quantum_profiles/alternative_quantum_virtual_processor.py",
+    "quantum_profiles/castle_quantum_virtual_processor.py",
+    "quantum_profiles/empire_quantum_virtual_processor.py",
+    "quantum_profiles/hive_quantum_virtual_processor.py",
+    "quantum_virtual_processor.py",
+    "test_empire_quantum_processor.py",
+    "test_quantum_hamiltonian.py",
+    "test_quantum_profiles.py"
+   ],
+   "imported_by_tests": true,
+   "lines": 177,
+   "optional_imports_missing": [],
+   "path": "quantum_profiles/__init__.py",
+   "sensitive_strings": [],
+   "unresolved_imports": []
+  },
+  {
+   "declared_dependency_not_installed": [],
+   "external_effect_calls": [],
+   "has_main_guard": false,
+   "import_time_calls": [],
+   "imported_by": [],
+   "imported_by_tests": false,
+   "lines": 58,
+   "optional_imports_missing": [],
+   "path": "quantum_profiles/alternative.py",
+   "sensitive_strings": [],
+   "unresolved_imports": []
+  },
+  {
+   "declared_dependency_not_installed": [],
+   "external_effect_calls": [],
+   "has_main_guard": false,
+   "import_time_calls": [],
+   "imported_by": [
+    "quantum_profiles/__init__.py"
+   ],
+   "imported_by_tests": false,
+   "lines": 524,
+   "optional_imports_missing": [],
+   "path": "quantum_profiles/alternative_quantum_virtual_processor.py",
+   "sensitive_strings": [],
+   "unresolved_imports": []
+  },
+  {
+   "declared_dependency_not_installed": [],
+   "external_effect_calls": [],
+   "has_main_guard": false,
+   "import_time_calls": [],
+   "imported_by": [],
+   "imported_by_tests": false,
+   "lines": 150,
+   "optional_imports_missing": [],
+   "path": "quantum_profiles/base_profile.py",
+   "sensitive_strings": [],
+   "unresolved_imports": []
+  },
+  {
+   "declared_dependency_not_installed": [],
+   "external_effect_calls": [],
+   "has_main_guard": false,
+   "import_time_calls": [],
+   "imported_by": [],
+   "imported_by_tests": false,
+   "lines": 58,
+   "optional_imports_missing": [],
+   "path": "quantum_profiles/castle.py",
+   "sensitive_strings": [],
+   "unresolved_imports": []
+  },
+  {
+   "declared_dependency_not_installed": [],
+   "external_effect_calls": [],
+   "has_main_guard": false,
+   "import_time_calls": [],
+   "imported_by": [
+    "quantum_profiles/__init__.py"
+   ],
+   "imported_by_tests": false,
+   "lines": 214,
+   "optional_imports_missing": [],
+   "path": "quantum_profiles/castle_quantum_virtual_processor.py",
+   "sensitive_strings": [],
+   "unresolved_imports": []
+  },
+  {
+   "declared_dependency_not_installed": [],
+   "external_effect_calls": [],
+   "has_main_guard": false,
+   "import_time_calls": [],
+   "imported_by": [],
+   "imported_by_tests": false,
+   "lines": 74,
+   "optional_imports_missing": [],
+   "path": "quantum_profiles/empire.py",
+   "sensitive_strings": [],
+   "unresolved_imports": []
+  },
+  {
+   "declared_dependency_not_installed": [],
+   "external_effect_calls": [],
+   "has_main_guard": false,
+   "import_time_calls": [],
+   "imported_by": [
+    "quantum_profiles/__init__.py"
+   ],
+   "imported_by_tests": false,
+   "lines": 491,
+   "optional_imports_missing": [],
+   "path": "quantum_profiles/empire_quantum_virtual_processor.py",
+   "sensitive_strings": [],
+   "unresolved_imports": []
+  },
+  {
+   "declared_dependency_not_installed": [],
+   "external_effect_calls": [],
+   "has_main_guard": false,
+   "import_time_calls": [],
+   "imported_by": [],
+   "imported_by_tests": false,
+   "lines": 392,
+   "optional_imports_missing": [],
+   "path": "quantum_profiles/four_overlay_quantum_virtual_processor.py",
+   "sensitive_strings": [],
+   "unresolved_imports": []
+  },
+  {
+   "declared_dependency_not_installed": [],
+   "external_effect_calls": [],
+   "has_main_guard": false,
+   "import_time_calls": [],
+   "imported_by": [],
+   "imported_by_tests": false,
+   "lines": 268,
+   "optional_imports_missing": [],
+   "path": "quantum_profiles/hamiltonian.py",
+   "sensitive_strings": [],
+   "unresolved_imports": []
+  },
+  {
+   "declared_dependency_not_installed": [],
+   "external_effect_calls": [],
+   "has_main_guard": false,
+   "import_time_calls": [],
+   "imported_by": [],
+   "imported_by_tests": false,
+   "lines": 62,
+   "optional_imports_missing": [],
+   "path": "quantum_profiles/hive.py",
+   "sensitive_strings": [],
+   "unresolved_imports": []
+  },
+  {
+   "declared_dependency_not_installed": [],
+   "external_effect_calls": [],
+   "has_main_guard": false,
+   "import_time_calls": [],
+   "imported_by": [
+    "quantum_profiles/__init__.py",
+    "quantum_profiles/empire_quantum_virtual_processor.py"
+   ],
+   "imported_by_tests": false,
+   "lines": 229,
+   "optional_imports_missing": [],
+   "path": "quantum_profiles/hive_quantum_virtual_processor.py",
+   "sensitive_strings": [],
+   "unresolved_imports": []
+  },
+  {
+   "declared_dependency_not_installed": [],
+   "external_effect_calls": [],
+   "has_main_guard": false,
+   "import_time_calls": [],
+   "imported_by": [
+    "quantum_profiles/alternative_quantum_virtual_processor.py",
+    "quantum_profiles/castle_quantum_virtual_processor.py",
+    "quantum_profiles/empire_quantum_virtual_processor.py",
+    "quantum_profiles/hive_quantum_virtual_processor.py"
+   ],
+   "imported_by_tests": false,
+   "lines": 705,
+   "optional_imports_missing": [],
+   "path": "quantum_profiles/ml_quantum_addon.py",
+   "sensitive_strings": [],
+   "unresolved_imports": []
+  },
+  {
+   "declared_dependency_not_installed": [],
+   "external_effect_calls": [],
+   "has_main_guard": false,
+   "import_time_calls": [],
+   "imported_by": [],
+   "imported_by_tests": false,
+   "lines": 69,
+   "optional_imports_missing": [],
+   "path": "quantum_profiles/omega.py",
+   "sensitive_strings": [],
+   "unresolved_imports": []
+  },
+  {
+   "declared_dependency_not_installed": [],
+   "external_effect_calls": [],
+   "has_main_guard": false,
+   "import_time_calls": [],
+   "imported_by": [],
+   "imported_by_tests": false,
+   "lines": 272,
+   "optional_imports_missing": [],
+   "path": "quantum_profiles/profile_manager.py",
+   "sensitive_strings": [],
+   "unresolved_imports": []
+  },
+  {
+   "declared_dependency_not_installed": [],
+   "external_effect_calls": [],
+   "has_main_guard": false,
+   "import_time_calls": [],
+   "imported_by": [
+    "PandoraLauncher.py",
+    "demo.py",
+    "demo_quantum_hamiltonian.py",
+    "example_quantum_security_integration.py",
+    "quantum_profiles/castle_quantum_virtual_processor.py",
+    "quantum_profiles/empire_quantum_virtual_processor.py",
+    "quantum_profiles/hive_quantum_virtual_processor.py",
+    "security/quantum_mirror_firewall.py",
+    "test_quantum_hamiltonian.py"
+   ],
+   "imported_by_tests": true,
+   "lines": 369,
+   "optional_imports_missing": [],
+   "path": "quantum_virtual_processor.py",
+   "sensitive_strings": [],
+   "unresolved_imports": []
+  },
+  {
+   "declared_dependency_not_installed": [
+    "matplotlib.animation",
+    "matplotlib.pyplot",
+    "psutil",
+    "pynput"
+   ],
+   "external_effect_calls": [],
+   "has_main_guard": true,
+   "import_time_calls": [],
+   "imported_by": [
+    "resonance_chamber_example.py"
+   ],
+   "imported_by_tests": false,
+   "lines": 426,
+   "optional_imports_missing": [],
+   "path": "resonance_chamber.py",
+   "sensitive_strings": [],
+   "unresolved_imports": []
+  },
+  {
+   "declared_dependency_not_installed": [],
+   "external_effect_calls": [],
+   "has_main_guard": true,
+   "import_time_calls": [],
+   "imported_by": [],
+   "imported_by_tests": false,
+   "lines": 41,
+   "optional_imports_missing": [],
+   "path": "resonance_chamber_example.py",
+   "sensitive_strings": [],
+   "unresolved_imports": []
+  },
+  {
+   "declared_dependency_not_installed": [],
+   "external_effect_calls": [],
+   "has_main_guard": true,
+   "import_time_calls": [],
+   "imported_by": [
+    "pandora_boot_sequence.py",
+    "pandora_chatbot.py",
+    "xai_api_integration.py"
+   ],
+   "imported_by_tests": false,
+   "lines": 1063,
+   "optional_imports_missing": [],
+   "path": "scientific_research_tracker.py",
+   "sensitive_strings": [],
+   "unresolved_imports": []
+  },
+  {
+   "declared_dependency_not_installed": [],
+   "external_effect_calls": [
+    "subprocess.run (line 91)",
+    "subprocess.run (line 27)",
+    "subprocess.run (line 28)",
+    "subprocess.run (line 30)",
+    "subprocess.run (line 31)",
+    "os.rename (line 77)"
+   ],
+   "has_main_guard": true,
+   "import_time_calls": [],
+   "imported_by": [],
+   "imported_by_tests": false,
+   "lines": 98,
+   "optional_imports_missing": [
+    "pyclamd"
+   ],
+   "path": "security/antiviral_firewall.py",
+   "sensitive_strings": [
+    "ufw"
+   ],
+   "unresolved_imports": []
+  },
+  {
+   "declared_dependency_not_installed": [],
+   "external_effect_calls": [
+    "os.system (line 53)"
+   ],
+   "has_main_guard": true,
+   "import_time_calls": [],
+   "imported_by": [],
+   "imported_by_tests": false,
+   "lines": 113,
+   "optional_imports_missing": [
+    "pyclamd"
+   ],
+   "path": "security/antivirus_launcher.py",
+   "sensitive_strings": [
+    "sudo",
+    "systemctl"
+   ],
+   "unresolved_imports": []
+  },
+  {
+   "declared_dependency_not_installed": [
+    "psutil"
+   ],
+   "external_effect_calls": [
+    "subprocess.run (line 64)",
+    "subprocess.run (line 65)",
+    "subprocess.run (line 71)",
+    "subprocess.run (line 72)",
+    "subprocess.run (line 121)",
+    "subprocess.run (line 122)",
+    "subprocess.run (line 128)",
+    "subprocess.run (line 129)",
+    "subprocess.run (line 130)",
+    "subprocess.run (line 131)",
+    "subprocess.run (line 68)",
+    "subprocess.run (line 69)",
+    "subprocess.run (line 80)"
+   ],
+   "has_main_guard": true,
+   "import_time_calls": [],
+   "imported_by": [],
+   "imported_by_tests": false,
+   "lines": 147,
+   "optional_imports_missing": [],
+   "path": "security/fluid_firewall.py",
+   "sensitive_strings": [
+    "iptables"
+   ],
+   "unresolved_imports": []
+  },
+  {
+   "declared_dependency_not_installed": [],
+   "external_effect_calls": [
+    "subprocess.run (line 87)",
+    "subprocess.run (line 88)",
+    "subprocess.run (line 91)",
+    "os.rename (line 141)",
+    "os.chmod (line 142)",
+    "subprocess.run (line 90)"
+   ],
+   "has_main_guard": true,
+   "import_time_calls": [],
+   "imported_by": [],
+   "imported_by_tests": false,
+   "lines": 161,
+   "optional_imports_missing": [
+    "inotify_simple"
+   ],
+   "path": "security/quantum_mirror_firewall.py",
+   "sensitive_strings": [
+    "ufw"
+   ],
+   "unresolved_imports": [
+    "security.av_engine"
+   ]
+  },
+  {
+   "declared_dependency_not_installed": [],
+   "external_effect_calls": [],
+   "has_main_guard": false,
+   "import_time_calls": [],
+   "imported_by": [],
+   "imported_by_tests": false,
+   "lines": 60,
+   "optional_imports_missing": [],
+   "path": "self_learning_agent.py",
+   "sensitive_strings": [],
+   "unresolved_imports": []
+  },
+  {
+   "declared_dependency_not_installed": [],
+   "external_effect_calls": [],
+   "has_main_guard": false,
+   "import_time_calls": [
+    "open (line 7)",
+    "setup (line 10)"
+   ],
+   "imported_by": [],
+   "imported_by_tests": false,
+   "lines": 38,
+   "optional_imports_missing": [],
+   "path": "setup.py",
+   "sensitive_strings": [],
+   "unresolved_imports": []
+  },
+  {
+   "declared_dependency_not_installed": [
+    "psutil"
+   ],
+   "external_effect_calls": [],
+   "has_main_guard": true,
+   "import_time_calls": [],
+   "imported_by": [],
+   "imported_by_tests": false,
+   "lines": 23,
+   "optional_imports_missing": [],
+   "path": "startup/health_monitor.py",
+   "sensitive_strings": [],
+   "unresolved_imports": []
+  },
+  {
+   "declared_dependency_not_installed": [],
+   "external_effect_calls": [],
+   "has_main_guard": true,
+   "import_time_calls": [],
+   "imported_by": [
+    "startup/safe_mode.py"
+   ],
+   "imported_by_tests": false,
+   "lines": 29,
+   "optional_imports_missing": [],
+   "path": "startup/pandora_launcher.py",
+   "sensitive_strings": [],
+   "unresolved_imports": []
+  },
+  {
+   "declared_dependency_not_installed": [],
+   "external_effect_calls": [],
+   "has_main_guard": true,
+   "import_time_calls": [],
+   "imported_by": [
+    "startup/pandora_launcher.py",
+    "tests/test_startup_chain.py"
+   ],
+   "imported_by_tests": true,
+   "lines": 59,
+   "optional_imports_missing": [],
+   "path": "startup/safe_mode.py",
+   "sensitive_strings": [
+    "reboot"
+   ],
+   "unresolved_imports": []
+  },
+  {
+   "declared_dependency_not_installed": [],
+   "external_effect_calls": [],
+   "has_main_guard": false,
+   "import_time_calls": [],
+   "imported_by": [
+    "demo.py"
+   ],
+   "imported_by_tests": false,
+   "lines": 83,
+   "optional_imports_missing": [],
+   "path": "stoic_adviser.py",
+   "sensitive_strings": [],
+   "unresolved_imports": []
+  },
+  {
+   "declared_dependency_not_installed": [],
+   "external_effect_calls": [
+    "subprocess.run (line 33)"
+   ],
+   "has_main_guard": false,
+   "import_time_calls": [],
+   "imported_by": [
+    "demo.py"
+   ],
+   "imported_by_tests": false,
+   "lines": 64,
+   "optional_imports_missing": [
+    "psutil"
+   ],
+   "path": "subroutine_ai.py",
+   "sensitive_strings": [],
+   "unresolved_imports": []
+  },
+  {
+   "declared_dependency_not_installed": [],
+   "external_effect_calls": [],
+   "has_main_guard": true,
+   "import_time_calls": [],
+   "imported_by": [],
+   "imported_by_tests": false,
+   "lines": 101,
+   "optional_imports_missing": [
+    "psutil"
+   ],
+   "path": "system_monitoring.py",
+   "sensitive_strings": [],
+   "unresolved_imports": []
+  },
+  {
+   "declared_dependency_not_installed": [],
+   "external_effect_calls": [],
+   "has_main_guard": true,
+   "import_time_calls": [],
+   "imported_by": [],
+   "imported_by_tests": false,
+   "lines": 119,
+   "optional_imports_missing": [],
+   "path": "test_elder_sister.py",
+   "sensitive_strings": [],
+   "unresolved_imports": []
+  },
+  {
+   "declared_dependency_not_installed": [],
+   "external_effect_calls": [],
+   "has_main_guard": true,
+   "import_time_calls": [],
+   "imported_by": [],
+   "imported_by_tests": false,
+   "lines": 374,
+   "optional_imports_missing": [],
+   "path": "test_empire_quantum_processor.py",
+   "sensitive_strings": [],
+   "unresolved_imports": []
+  },
+  {
+   "declared_dependency_not_installed": [],
+   "external_effect_calls": [
+    "os.remove (line 97)",
+    "os.remove (line 114)",
+    "os.remove (line 230)",
+    "os.remove (line 245)"
+   ],
+   "has_main_guard": true,
+   "import_time_calls": [],
+   "imported_by": [],
+   "imported_by_tests": false,
+   "lines": 250,
+   "optional_imports_missing": [],
+   "path": "test_internet_consciousness.py",
+   "sensitive_strings": [],
+   "unresolved_imports": []
+  },
+  {
+   "declared_dependency_not_installed": [],
+   "external_effect_calls": [],
+   "has_main_guard": true,
+   "import_time_calls": [
+    "print (line 20)"
+   ],
+   "imported_by": [],
+   "imported_by_tests": false,
+   "lines": 315,
+   "optional_imports_missing": [
+    "ouroboros_sync"
+   ],
+   "path": "test_ouroboros_sync.py",
+   "sensitive_strings": [],
+   "unresolved_imports": []
+  },
+  {
+   "declared_dependency_not_installed": [],
+   "external_effect_calls": [],
+   "has_main_guard": true,
+   "import_time_calls": [],
+   "imported_by": [
+    "PandoraLauncher.py"
+   ],
+   "imported_by_tests": false,
+   "lines": 514,
+   "optional_imports_missing": [],
+   "path": "test_quantum_hamiltonian.py",
+   "sensitive_strings": [],
+   "unresolved_imports": []
+  },
+  {
+   "declared_dependency_not_installed": [],
+   "external_effect_calls": [],
+   "has_main_guard": true,
+   "import_time_calls": [],
+   "imported_by": [],
+   "imported_by_tests": false,
+   "lines": 253,
+   "optional_imports_missing": [],
+   "path": "test_quantum_profiles.py",
+   "sensitive_strings": [],
+   "unresolved_imports": []
+  },
+  {
+   "declared_dependency_not_installed": [],
+   "external_effect_calls": [
+    "shutil.rmtree (line 37)",
+    "shutil.rmtree (line 86)"
+   ],
+   "has_main_guard": true,
+   "import_time_calls": [],
+   "imported_by": [],
+   "imported_by_tests": false,
+   "lines": 179,
+   "optional_imports_missing": [],
+   "path": "test_reset_session.py",
+   "sensitive_strings": [],
+   "unresolved_imports": []
+  },
+  {
+   "declared_dependency_not_installed": [],
+   "external_effect_calls": [],
+   "has_main_guard": true,
+   "import_time_calls": [],
+   "imported_by": [],
+   "imported_by_tests": false,
+   "lines": 188,
+   "optional_imports_missing": [],
+   "path": "test_resonance_chamber.py",
+   "sensitive_strings": [],
+   "unresolved_imports": []
+  },
+  {
+   "declared_dependency_not_installed": [],
+   "external_effect_calls": [],
+   "has_main_guard": true,
+   "import_time_calls": [],
+   "imported_by": [],
+   "imported_by_tests": false,
+   "lines": 77,
+   "optional_imports_missing": [],
+   "path": "tests/test_ai_engine.py",
+   "sensitive_strings": [],
+   "unresolved_imports": []
+  },
+  {
+   "declared_dependency_not_installed": [],
+   "external_effect_calls": [],
+   "has_main_guard": true,
+   "import_time_calls": [],
+   "imported_by": [],
+   "imported_by_tests": false,
+   "lines": 46,
+   "optional_imports_missing": [],
+   "path": "tests/test_authorization_bmc.py",
+   "sensitive_strings": [],
+   "unresolved_imports": []
+  },
+  {
+   "declared_dependency_not_installed": [],
+   "external_effect_calls": [],
+   "has_main_guard": true,
+   "import_time_calls": [],
+   "imported_by": [],
+   "imported_by_tests": false,
+   "lines": 406,
+   "optional_imports_missing": [],
+   "path": "tests/test_authorization_gate.py",
+   "sensitive_strings": [],
+   "unresolved_imports": []
+  },
+  {
+   "declared_dependency_not_installed": [],
+   "external_effect_calls": [],
+   "has_main_guard": true,
+   "import_time_calls": [],
+   "imported_by": [],
+   "imported_by_tests": false,
+   "lines": 43,
+   "optional_imports_missing": [],
+   "path": "tests/test_automerge_disabled.py",
+   "sensitive_strings": [],
+   "unresolved_imports": []
+  },
+  {
+   "declared_dependency_not_installed": [],
+   "external_effect_calls": [],
+   "has_main_guard": true,
+   "import_time_calls": [],
+   "imported_by": [],
+   "imported_by_tests": false,
+   "lines": 615,
+   "optional_imports_missing": [],
+   "path": "tests/test_benchmarks.py",
+   "sensitive_strings": [],
+   "unresolved_imports": []
+  },
+  {
+   "declared_dependency_not_installed": [],
+   "external_effect_calls": [],
+   "has_main_guard": true,
+   "import_time_calls": [],
+   "imported_by": [],
+   "imported_by_tests": false,
+   "lines": 68,
+   "optional_imports_missing": [],
+   "path": "tests/test_core_principles_advisory.py",
+   "sensitive_strings": [
+    "rm -rf"
+   ],
+   "unresolved_imports": []
+  },
+  {
+   "declared_dependency_not_installed": [],
+   "external_effect_calls": [],
+   "has_main_guard": true,
+   "import_time_calls": [],
+   "imported_by": [],
+   "imported_by_tests": false,
+   "lines": 529,
+   "optional_imports_missing": [],
+   "path": "tests/test_fail_closed_invariants.py",
+   "sensitive_strings": [],
+   "unresolved_imports": []
+  },
+  {
+   "declared_dependency_not_installed": [],
+   "external_effect_calls": [],
+   "has_main_guard": true,
+   "import_time_calls": [],
+   "imported_by": [],
+   "imported_by_tests": false,
+   "lines": 71,
+   "optional_imports_missing": [],
+   "path": "tests/test_filesystem.py",
+   "sensitive_strings": [],
+   "unresolved_imports": []
+  },
+  {
+   "declared_dependency_not_installed": [],
+   "external_effect_calls": [],
+   "has_main_guard": true,
+   "import_time_calls": [],
+   "imported_by": [],
+   "imported_by_tests": false,
+   "lines": 69,
+   "optional_imports_missing": [],
+   "path": "tests/test_kernel.py",
+   "sensitive_strings": [],
+   "unresolved_imports": []
+  },
+  {
+   "declared_dependency_not_installed": [],
+   "external_effect_calls": [],
+   "has_main_guard": true,
+   "import_time_calls": [],
+   "imported_by": [],
+   "imported_by_tests": false,
+   "lines": 118,
+   "optional_imports_missing": [
+    "ouroboros_sync"
+   ],
+   "path": "tests/test_ouroboros_fail_closed.py",
+   "sensitive_strings": [],
+   "unresolved_imports": []
+  },
+  {
+   "declared_dependency_not_installed": [],
+   "external_effect_calls": [
+    "subprocess.run (line 28)"
+   ],
+   "has_main_guard": true,
+   "import_time_calls": [],
+   "imported_by": [],
+   "imported_by_tests": false,
+   "lines": 81,
+   "optional_imports_missing": [
+    "safe_mode"
+   ],
+   "path": "tests/test_startup_chain.py",
+   "sensitive_strings": [],
+   "unresolved_imports": []
+  },
+  {
+   "declared_dependency_not_installed": [],
+   "external_effect_calls": [],
+   "has_main_guard": true,
+   "import_time_calls": [],
+   "imported_by": [],
+   "imported_by_tests": false,
+   "lines": 66,
+   "optional_imports_missing": [],
+   "path": "tests/test_universal_compatibility_install.py",
+   "sensitive_strings": [
+    "rm -rf",
+    "sudo"
+   ],
+   "unresolved_imports": []
+  },
+  {
+   "declared_dependency_not_installed": [],
+   "external_effect_calls": [
+    "subprocess.run (line 72)",
+    "os.remove (line 108)",
+    "os.remove (line 42)",
+    "os.remove (line 80)"
+   ],
+   "has_main_guard": true,
+   "import_time_calls": [],
+   "imported_by": [],
+   "imported_by_tests": false,
+   "lines": 186,
+   "optional_imports_missing": [],
+   "path": "tests/test_wsl_terminal_hardening.py",
+   "sensitive_strings": [],
+   "unresolved_imports": []
+  },
+  {
+   "declared_dependency_not_installed": [],
+   "external_effect_calls": [
+    "subprocess.run (line 252)",
+    "subprocess.run (line 622)",
+    "subprocess.run (line 217)",
+    "subprocess.run (line 219)",
+    "subprocess.run (line 293)",
+    "subprocess.run (line 321)"
+   ],
+   "has_main_guard": true,
+   "import_time_calls": [],
+   "imported_by": [
+    "pandora_boot_sequence.py",
+    "pandora_chatbot.py",
+    "tests/test_universal_compatibility_install.py"
+   ],
+   "imported_by_tests": true,
+   "lines": 665,
+   "optional_imports_missing": [
+    "chardet",
+    "simplejson",
+    "urllib2"
+   ],
+   "path": "universal_compatibility.py",
+   "sensitive_strings": [
+    "sudo"
+   ],
+   "unresolved_imports": []
+  },
+  {
+   "declared_dependency_not_installed": [],
+   "external_effect_calls": [
+    "socket.socket (line 125)",
+    "subprocess.run shell=True (line 311)",
+    "socket.socket (line 607)",
+    "subprocess.run shell=True (line 542)"
+   ],
+   "has_main_guard": true,
+   "import_time_calls": [],
+   "imported_by": [
+    "tests/test_wsl_terminal_hardening.py"
+   ],
+   "imported_by_tests": true,
+   "lines": 728,
+   "optional_imports_missing": [],
+   "path": "wsl_access_terminal.py",
+   "sensitive_strings": [],
+   "unresolved_imports": []
+  },
+  {
+   "declared_dependency_not_installed": [],
+   "external_effect_calls": [],
+   "has_main_guard": true,
+   "import_time_calls": [
+    "print (line 48)",
+    "logging.basicConfig (line 51)"
+   ],
+   "imported_by": [
+    "demo_new_features.py",
+    "gemini_xai_example.py",
+    "pandora_chatbot.py",
+    "test_elder_sister.py"
+   ],
+   "imported_by_tests": true,
+   "lines": 611,
+   "optional_imports_missing": [
+    "httpx"
+   ],
+   "path": "xai_api_integration.py",
+   "sensitive_strings": [],
+   "unresolved_imports": []
+  }
+ ],
+ "generator": "assurance/inventory.py",
+ "summary": {
+  "broken_imports": [
+   "security/quantum_mirror_firewall.py"
+  ],
+  "external_effects": [
+   "Launch_AI.py",
+   "PandoraLauncher.py",
+   "assimilate.py",
+   "assurance/collect_evidence.py",
+   "assurance/mutation_campaign.py",
+   "automerge_script.py",
+   "demo_reset_session.py",
+   "diagnostic_system.py",
+   "multi_os_boot_manager.py",
+   "security/antiviral_firewall.py",
+   "security/antivirus_launcher.py",
+   "security/fluid_firewall.py",
+   "security/quantum_mirror_firewall.py",
+   "subroutine_ai.py",
+   "test_internet_consciousness.py",
+   "test_reset_session.py",
+   "tests/test_startup_chain.py",
+   "tests/test_wsl_terminal_hardening.py",
+   "universal_compatibility.py",
+   "wsl_access_terminal.py"
+  ],
+  "files": 113,
+  "import_time_side_effects": [
+   "METACUBE_BLUEPRINT/panthetic_system.py",
+   "assimilate.py",
+   "formal/authorization_bmc.py",
+   "gemini_xai_example.py",
+   "internet_consciousness_stream.py",
+   "ouroboros_sync_wrapper.py",
+   "pandora_chatbot.py",
+   "quantum_profiles/__init__.py",
+   "setup.py",
+   "test_ouroboros_sync.py",
+   "xai_api_integration.py"
+  ],
+  "needs_uninstalled_declared_dependency": [
+   "assimilate.py",
+   "fabric_ai_core.py",
+   "resonance_chamber.py",
+   "security/fluid_firewall.py",
+   "startup/health_monitor.py"
+  ],
+  "not_imported_by_anything": [
+   ".github/scripts/check_duplicate_definitions.py",
+   ".github/scripts/check_portable_paths.py",
+   "Launch_AI.py",
+   "METACUBE_BLUEPRINT/panthetic_system.py",
+   "PandoraLauncher.py",
+   "aios_pandora/self_learning_agent.py",
+   "assurance/collect_evidence.py",
+   "assurance/inventory.py",
+   "assurance/mutation_campaign.py",
+   "demo.py",
+   "demo_empire_processor.py",
+   "demo_new_features.py",
+   "demo_ouroboros_integration.py",
+   "demo_reset_session.py",
+   "examples/basic_usage.py",
+   "examples_quantum_profiles.py",
+   "fabric_ai_core.py",
+   "gemini_xai_example.py",
+   "genesis_chamber.py",
+   "main.py",
+   "multi_os_boot_manager.py",
+   "ouroboros_integration.py",
+   "quantum_profiles/alternative.py",
+   "quantum_profiles/base_profile.py",
+   "quantum_profiles/castle.py",
+   "quantum_profiles/empire.py",
+   "quantum_profiles/four_overlay_quantum_virtual_processor.py",
+   "quantum_profiles/hamiltonian.py",
+   "quantum_profiles/hive.py",
+   "quantum_profiles/omega.py",
+   "quantum_profiles/profile_manager.py",
+   "resonance_chamber_example.py",
+   "security/antiviral_firewall.py",
+   "security/antivirus_launcher.py",
+   "security/fluid_firewall.py",
+   "security/quantum_mirror_firewall.py",
+   "self_learning_agent.py",
+   "setup.py",
+   "startup/health_monitor.py",
+   "system_monitoring.py"
+  ],
+  "shell_true": [
+   "Launch_AI.py",
+   "PandoraLauncher.py",
+   "automerge_script.py",
+   "wsl_access_terminal.py"
+  ]
+ }
+}

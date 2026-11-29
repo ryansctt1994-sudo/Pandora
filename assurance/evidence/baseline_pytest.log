@@ -1,0 +1,26 @@
+........................................................................ [ 48%]
+..........s............................................................. [ 96%]
+......                                                                   [100%]
+=============================== warnings summary ===============================
+test_quantum_profiles.py::test_ml_quantum_addon
+  /usr/local/lib/python3.13/site-packages/_pytest/python.py:161: PytestReturnNotNoneWarning: Test functions should return None, but test_quantum_profiles.py::test_ml_quantum_addon returned <class 'bool'>.
+  Did you mean to use `assert` instead of `return`?
+  See https://docs.pytest.org/en/stable/how-to/assert.html#return-not-none for more information.
+    warnings.warn(
+
+test_quantum_profiles.py::test_ml_with_sklearn
+  /usr/local/lib/python3.13/site-packages/_pytest/python.py:161: PytestReturnNotNoneWarning: Test functions should return None, but test_quantum_profiles.py::test_ml_with_sklearn returned <class 'bool'>.
+  Did you mean to use `assert` instead of `return`?
+  See https://docs.pytest.org/en/stable/how-to/assert.html#return-not-none for more information.
+    warnings.warn(
+
+test_quantum_profiles.py::test_custom_model
+  /usr/local/lib/python3.13/site-packages/_pytest/python.py:161: PytestReturnNotNoneWarning: Test functions should return None, but test_quantum_profiles.py::test_custom_model returned <class 'bool'>.
+  Did you mean to use `assert` instead of `return`?
+  See https://docs.pytest.org/en/stable/how-to/assert.html#return-not-none for more information.
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+SKIPPED [1] test_reset_session.py:142: tkinter not available in test environment
+149 passed, 1 skipped, 3 warnings in 17.23s

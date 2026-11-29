@@ -84,3 +84,6 @@ rust_modules/**/Cargo.lock
 # Keep the .so file in the root, but ignore in subdirectories
 rust_modules/**/*.so
 !/ouroboros_sync.so
+
+# Evidence logs referenced by assurance/evidence_manifest.json
+!assurance/evidence/*.log

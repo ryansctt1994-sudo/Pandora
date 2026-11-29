@@ -1,0 +1,10 @@
+depth: 8
+events_in_alphabet: 47
+states: 5981
+transitions_explored: 152797
+refused_events: 132356
+effects_reached: 555
+states_by_decision_state: {'approved': 1650, 'revoked': 2782, 'expired': 650, 'review_pending': 950, 'authorized': 830, 'rejected': 2782, 'proposed': 1374, 'execution_failed': 388, 'executed': 388, 'effect_confirmed': 168}
+seconds: 28.26
+
+No invariant violated within the bound.
