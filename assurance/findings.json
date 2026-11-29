@@ -465,8 +465,9 @@
    "component": "security/",
    "title": "Firewall prototypes mutate host firewalls destructively",
    "evidence": "fluid_firewall flushes INPUT/OUTPUT and sets DROP without SSH/loopback rules, adds unrestricted SYN-ACCEPT rules each cycle, and shutdown() sets ACCEPT (no firewall); antiviral_firewall enables ufw in its constructor; quantum_mirror_firewall runs ufw reset each cycle and imports a module that does not exist",
-   "status": "addressed_elsewhere",
-   "pull_request": "https://github.com/ryansctt1994-sudo/Pandora/pull/5"
+   "status": "fixed",
+   "fix_commit": "PR #5 (merged via #12, 3997bb7)",
+   "remediation": "all three firewall prototypes and the AV autostart installer disabled; entry points fail closed; old source in history"
   },
   {
    "id": "PAN-030",
@@ -475,7 +476,7 @@
    "title": "Latent defects left behind PR #5's disabled entry points",
    "evidence": "enter_safe_mode() calls sys.exit in the scan worker thread, which ends only that thread, so scanning silently stops after the first infection; quarantine_file renames by basename, so equal names overwrite earlier quarantined files",
    "status": "open",
-   "remediation": "unreachable while PR #5's entry points raise; report to PR #5"
+   "remediation": "unreachable: the quarantined entry points raise (PR #5, merged); fix before any re-enable"
   },
   {
    "id": "PAN-031",
@@ -579,6 +580,19 @@
     "head_sha": "406b7c2125b7c9b50d1e75175c8599df747b944c",
     "result": "python 3.11, 3.12, 3.13 success, including the step that tests the committed ouroboros_sync.so"
    }
+  },
+  {
+   "id": "PAN-039",
+   "severity": "P1",
+   "component": "governed/file_executor.py",
+   "title": "Executor validated the path, then wrote by pathname, so a swap in between escaped the root",
+   "evidence": "a directory replaced by a symlink to an outside folder immediately after the last check_path() let write() create the file outside the protected root; observe() likewise read through a swapped final symlink",
+   "root_cause": "time-of-check to time-of-use: pathname checks followed by pathname operations",
+   "invariant": "INV-EXEC-FILE-1",
+   "fix_commit": "PR #11 (078b3ae, merged via #12, 3997bb7)",
+   "status": "fixed",
+   "remediation": "components opened with O_NOFOLLOW|O_DIRECTORY relative to the parent's descriptor; write, rename and read relative to the pinned directory; POSIX only, no pathname fallback",
+   "verification_note": "tests/test_descriptor_confinement.py: both race tests fail on the previous executor and pass on the fix"
   }
  ],
  "human_decisions": [
