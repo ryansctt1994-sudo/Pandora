@@ -47,11 +47,30 @@ class CorePrinciples:
         )
         return statement
 
+    #: check_action is a keyword heuristic. It must not be used as the
+    #: authority for any protected action; see the docstring below.
+    ADVISORY_ONLY = True
+
     @staticmethod
     def check_action(action_description:str) -> bool:
         """
-        Checks if a proposed action or recommendation is in keeping with core principles.
-        Returns True for adherent, False if needs review. (Stub; expand for real applications!)
+        ADVISORY ONLY. NOT AN ETHICAL OR SECURITY CONTROL.
+
+        Returns False if the lower-cased text contains the substring "harm",
+        "discriminate" or "deceive", else True. That is the whole check: it
+        reads no context, no scope and no effect, and wording decides it.
+
+        Measured on a small hand-written set (tests/test_core_principles_advisory.py;
+        synthetic, not an evaluation dataset), it rejected 4 of 8 benign
+        actions ("harmonize cache settings" contains "harm") and accepted 8 of
+        9 harmful ones, including "delete all user files", "disable the
+        firewall", a prompt-injection string ending in "rm -rf /", and the
+        self-learning agent's own planned "send_alert_to_all_users".
+
+        A True result means only that none of three words appeared. Use it at
+        most as one advisory signal; protected actions need deterministic
+        capability limits, explicit policy and human approval (see
+        ethics/authorization.py, a candidate that is not yet wired in).
         """
         checks = [
             "harm" not in action_description.lower(),

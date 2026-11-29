@@ -1,3 +1,24 @@
+"""
+STATUS: NON-FUNCTIONAL FRAGMENT. NOT AN AUTHORIZATION BOUNDARY.
+
+This class has no __init__, so self.ethics, self.state_history and
+self.log_event are never set: every method raises AttributeError (checked
+2026-11-29). Nothing in the repository imports it.
+
+Two design problems to resolve before it is made to run:
+
+* It gates actions with CorePrinciples.check_action, a three-word substring
+  blocklist that is advisory only (see ethics/core_principles.py). It
+  accepts this file's own planned action, "send_alert_to_all_users".
+* observe_and_learn skips the check whenever the caller passes
+  is_external_effect=False, so the code proposing an action decides
+  whether it is checked.
+
+Protected actions should go through an authorization boundary instead; see
+ethics/authorization.py (a candidate, not yet wired in).
+
+This file and aios_pandora/self_learning_agent.py are identical copies.
+"""
 from ethics import core_principles
 
 class PandoraSelfLearningAgent:
