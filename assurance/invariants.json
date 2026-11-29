@@ -508,6 +508,55 @@
    "findings": [
     "PAN-031"
    ]
+  },
+  {
+   "id": "INV-EXEC-FILE-1",
+   "component": "governed/file_executor.py",
+   "statement": "A governed file write changes exactly one regular file under the protected root, with bytes whose SHA-256 is the one in the signed request; any other path or content is refused, including when the tree changes between approval and execution.",
+   "evidence": [
+    {
+     "kind": "unit",
+     "ref": "tests/test_governed_execution.py::TestProtectedFileExecutor"
+    },
+    {
+     "kind": "red_green",
+     "ref": "examples/governed_file_change.py seeded-defect runs: hash check, and containment with either component check, removed -> caught"
+    }
+   ],
+   "status": "enforced (API-level isolation, caller's OS permissions)",
+   "findings": []
+  },
+  {
+   "id": "INV-LEDGER-1",
+   "component": "governed/ledger.py",
+   "statement": "Editing, reordering or deleting a ledger entry is detected by verify(); truncation is detected against an externally kept head.",
+   "evidence": [
+    {
+     "kind": "unit",
+     "ref": "tests/test_governed_execution.py::TestEvidenceLedger"
+    },
+    {
+     "kind": "red_green",
+     "ref": "seeded defects in the hash and head checks caught by the experiment"
+    }
+   ],
+   "status": "enforced (tamper evidence, not protection against the file's owner)",
+   "findings": []
+  },
+  {
+   "id": "INV-GOVERNED-1",
+   "component": "self_learning_agent.py + governed/",
+   "statement": "A governed file change takes effect only after a reviewer's signed approval of that exact request, is confirmed by reading the file back, and is recorded with the approval's signature in the ledger.",
+   "evidence": [
+    {
+     "kind": "red_green",
+     "ref": "examples/governed_file_change.py (21 checks) run in tests/test_governed_execution.py"
+    }
+   ],
+   "status": "enforced for this path",
+   "findings": [
+    "PAN-011"
+   ]
   }
  ]
 }

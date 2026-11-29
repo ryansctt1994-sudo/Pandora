@@ -80,6 +80,18 @@ All notable changes. Finding IDs (`PAN-*`) refer to
   time; the health check no longer reports NaN as healthy; lint and test
   warnings fixed.
 
+### Governed execution vertical slice
+
+- **`governed/`:** `ProtectedFileExecutor` (one root, content bound by
+  SHA-256, path re-checked at execution, atomic write, read-back) and
+  `EvidenceLedger` (hash-chained, append-only JSON Lines).
+- **`examples/governed_file_change.py`:** the end-to-end experiment. An agent
+  proposes, a human signs, the change is executed, verified and recorded.
+  It then runs every replay, forgery, content-swap, escape and ledger-tamper
+  attempt, with 21 checks and exit 1 on any failure.
+- **`assurance/ROADMAP.md`:** phases P0 to P7, each with an acceptance gate and
+  its current status.
+
 ### Still open
 
 - **HD-4:** the WSL terminal has no TLS.

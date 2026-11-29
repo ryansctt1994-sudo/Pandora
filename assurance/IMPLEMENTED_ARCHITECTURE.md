@@ -37,6 +37,7 @@ tools (the WSL terminal, the installers) and everything else act without one.
 | `ethics/formal_constraints.py` | Implemented and verified, **advisory** | Keyword and arithmetic scoring with validated inputs (INV-ETH-*). Its output gates nothing: only tests import the enforcer. |
 | `ethics/authorization.py` | **Candidate; mediates the agent** | Fail-closed decision state machine. Reviewer actions are Ed25519-signed statements, and the gate holds only public keys. Unit tests, a bounded model check and a mutation campaign. Not operationally ratified: reviewers, keys and policy come from whoever constructs it (HD-1). |
 | `ethics/core_principles.py` | Implemented, advisory only | A three-word substring blocklist (PAN-012). |
+| `governed/` (`file_executor.py`, `ledger.py`) | Implemented and verified | A scoped executor that writes one approved file under one root, and a hash-chained JSON Lines evidence ledger. Exercised end to end by `examples/governed_file_change.py`. |
 | `self_learning_agent.py` | Implemented and verified | Learns internally. Proposes outward actions to the gate and acts only with a permit issued after signed human approval (INV-AGENT-1). Nothing in the repository constructs it yet. The duplicate copy is deleted. |
 | `quantum_virtual_processor.py`, `quantum_profiles/`, `quantum_overlay_profiles.py` | Implemented but insufficiently verified, **simulated** | numpy state-vector simulation; "quantum" randomness is a classical PRNG. Input validation is on draft PR #4, and design questions are on draft PR #3. Not reviewed in depth here. |
 | `rust_modules/ouroboros_sync` + `ouroboros_sync_wrapper.py`, `ouroboros_integration.py` | Implemented and verified | A hash-chained block list with an "ergotropy" stability rule. Single process, no networking, no peers: it is not a distributed consensus protocol. Version 2 hash (PAN-017 fixed). The committed abi3 `.so` is built from tracked source with recorded provenance, and CI tests it (PAN-019 fixed). |
@@ -55,7 +56,7 @@ tools (the WSL terminal, the installers) and everything else act without one.
 | Network to process | `wsl_access_terminal.py` (TCP 9000), `assimilate.py` (HTTP 5000) | Shared token, compared in constant time; loopback by default (terminal). Portal: none. |
 | Process to host OS | `security/*` (iptables, ufw, systemctl via sudo), `universal_compatibility.py` (pip, sudo package managers), terminal `execute` | None beyond the OS user. PR #5 disables the security scripts. |
 | Process to source repository | `automerge_script.py` (merge, push) | Disabled (PAN-027). |
-| Agent action to effect | `self_learning_agent.py` | Candidate gate: valid assessment, notification recorded, a reviewer's signed approval bound to the request, single-use permit. |
+| Agent action to effect | `self_learning_agent.py` | Candidate gate: valid assessment, notification recorded, a reviewer's signed approval bound to the request, single-use permit. File writes also go through `ProtectedFileExecutor`, are read back, and are recorded in the evidence ledger. |
 | Action to effect, everything else | Operator tools, scripts | **None enforced.** |
 
 **Authority ownership.** Authority to act belongs to human reviewers.

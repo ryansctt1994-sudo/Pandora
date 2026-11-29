@@ -468,9 +468,9 @@ class TestStructure(GateTestCase):
         """There is no way to add reviewers or relax constraints after construction."""
         public = {name for name in dir(self.gate) if not name.startswith("_")}
         self.assertEqual(public, {
-            "approve", "audit_log", "confirm_effect", "execute", "issue_permit", "policy_version",
-            "propose", "record_notification", "reject", "reviewers", "revoke", "state",
-            "submit_assessment", "verify_audit"})
+            "approval", "approve", "audit_log", "confirm_effect", "execute", "issue_permit",
+            "policy_version", "propose", "record_notification", "reject", "request", "reviewers",
+            "revoke", "state", "submit_assessment", "verify_audit"})
         with self.assertRaises(AttributeError):
             self.gate.reviewers = frozenset({"agent"})
         with self.assertRaises(AttributeError):
