@@ -24,6 +24,8 @@ import subprocess
 import json
 import time
 import hashlib
+import hmac
+import ipaddress
 import base64
 from datetime import datetime
 from typing import Dict, List, Optional, Tuple, Any
@@ -33,10 +35,32 @@ try:
 except ImportError:
     readline = None
 
+# Largest framed message accepted. The length prefix is sent before
+# authentication, so without a cap any client could make the server buffer
+# up to 4 GiB.
+MAX_MESSAGE_BYTES = 16 * 1024 * 1024
+
+
+def _is_loopback(host: str) -> bool:
+    if host == "localhost":
+        return True
+    try:
+        return ipaddress.ip_address(host).is_loopback
+    except ValueError:
+        return False
+
+
 class WSLAccessTerminal:
-    """Main WSL Access Port Terminal for Pandora AIOS"""
+    """Main WSL Access Port Terminal for Pandora AIOS.
+
+    This is a remote shell: an authenticated client can run any command and
+    read or write any file as the user running the server. The connection
+    is not encrypted, so the token and every command cross the network in
+    plain text. It therefore binds to loopback unless a host is given
+    explicitly (WSL2 forwards Windows localhost to it by default).
+    """
     
-    def __init__(self, host: str = "0.0.0.0", port: int = 9000):
+    def __init__(self, host: str = "127.0.0.1", port: int = 9000):
         self.host = host
         self.port = port
         self.running = False
@@ -49,7 +73,13 @@ class WSLAccessTerminal:
         self.auth_token = self._generate_auth_token()
         
         self.log("INFO", f"WSL Access Terminal initialized - Session: {self.session_id}")
-        self.log("INFO", f"Authentication token: {self.auth_token}")
+        # Shown on the operator's console only. It used to be written to the
+        # log file as well, which was created world-readable in /tmp, so any
+        # local user could read it and run commands as this server's user.
+        self.log("INFO", f"Authentication token: {self.auth_token}", persist=False)
+        if not _is_loopback(self.host):
+            self.log("WARNING", f"Binding to {self.host}: the terminal is reachable from the network, "
+                                "unencrypted. Use 127.0.0.1 unless remote access is required.")
     
     def _generate_session_id(self) -> str:
         """Generate unique session ID"""
@@ -60,16 +90,22 @@ class WSLAccessTerminal:
         token = base64.b64encode(os.urandom(24)).decode('utf-8')
         return token
     
-    def log(self, level: str, message: str):
-        """Log terminal activity"""
+    def log(self, level: str, message: str, persist: bool = True):
+        """Log terminal activity. persist=False prints without writing the file."""
         timestamp = datetime.now().isoformat()
         entry = f"[{timestamp}][{level}] {message}"
         
-        try:
-            with open(self.log_path, "a") as f:
-                f.write(entry + "\n")
-        except Exception:
-            pass
+        if persist:
+            try:
+                # Owner-only, and refuse a symlink: the path in /tmp is
+                # predictable, so another user could pre-create it as a link
+                # to a file of their choosing.
+                flags = os.O_WRONLY | os.O_CREAT | os.O_APPEND | getattr(os, "O_NOFOLLOW", 0)
+                fd = os.open(self.log_path, flags, 0o600)
+                with os.fdopen(fd, "a") as f:
+                    f.write(entry + "\n")
+            except Exception:
+                pass
         
         # Color codes for terminal output
         colors = {
@@ -175,27 +211,36 @@ class WSLAccessTerminal:
     def _receive_json(self, sock: socket.socket) -> Optional[Dict]:
         """Receive JSON data from socket"""
         try:
-            # First receive the length (4 bytes)
-            length_bytes = sock.recv(4)
-            if not length_bytes:
+            # First receive the length (exactly 4 bytes; recv may return fewer)
+            length_bytes = self._recv_exact(sock, 4)
+            if length_bytes is None:
                 return None
             
             length = int.from_bytes(length_bytes, byteorder='big')
+            if length > MAX_MESSAGE_BYTES:
+                self.log("WARNING", f"Refusing {length}-byte message (limit {MAX_MESSAGE_BYTES})")
+                return None
             
-            # Receive the actual message
-            message = b''
-            while len(message) < length:
-                chunk = sock.recv(min(length - len(message), 4096))
-                if not chunk:
-                    return None
-                message += chunk
-            
+            message = self._recv_exact(sock, length)
+            if message is None:
+                return None
             return json.loads(message.decode('utf-8'))
             
         except Exception as e:
             self.log("ERROR", f"Receive error: {e}")
             return None
     
+    @staticmethod
+    def _recv_exact(sock: socket.socket, count: int) -> Optional[bytes]:
+        """Read exactly count bytes, or return None if the peer closes first."""
+        buffer = bytearray()
+        while len(buffer) < count:
+            chunk = sock.recv(min(count - len(buffer), 65536))
+            if not chunk:
+                return None
+            buffer.extend(chunk)
+        return bytes(buffer)
+
     def _process_command(self, data: Dict, client_id: str) -> Dict:
         """Process incoming command from client"""
         cmd_type = data.get("type", "unknown")
@@ -227,7 +272,8 @@ class WSLAccessTerminal:
         """Handle authentication request"""
         token = data.get("token", "")
         
-        if token == self.auth_token:
+        if isinstance(token, str) and hmac.compare_digest(token.encode("utf-8"),
+                                                          self.auth_token.encode("utf-8")):
             self.clients[client_id]["authenticated"] = True
             self.log("SUCCESS", f"Client {client_id} authenticated")
             return {
@@ -638,7 +684,9 @@ def main():
     parser = argparse.ArgumentParser(description="Pandora AIOS WSL Access Terminal")
     parser.add_argument("--mode", choices=["server", "client"], default="server",
                        help="Run as server or client")
-    parser.add_argument("--host", default="0.0.0.0", help="Server host")
+    parser.add_argument("--host", default="127.0.0.1",
+                        help="Server host (default 127.0.0.1; 0.0.0.0 exposes an unencrypted "
+                             "remote shell to the network)")
     parser.add_argument("--port", type=int, default=9000, help="Server port")
     parser.add_argument("--token", help="Authentication token (for client)")
     parser.add_argument("--command", help="Command to execute (client mode)")

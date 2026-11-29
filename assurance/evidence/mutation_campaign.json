@@ -1,0 +1,192 @@
+{
+ "summary": {
+  "mutants": 20,
+  "killed_by_unit_tests": 19,
+  "killed_by_bmc_depth_5": 11,
+  "killed_by_either": 19,
+  "unmodified_source_passes": true,
+  "verdicts_as_expected": true
+ },
+ "results": [
+  {
+   "mutant": "self-approval allowed",
+   "unit": "killed",
+   "bmc": "killed",
+   "expected_unit": "killed",
+   "expected_bmc": "killed",
+   "as_expected": true,
+   "note": ""
+  },
+  {
+   "mutant": "outsider approval allowed",
+   "unit": "killed",
+   "bmc": "killed",
+   "expected_unit": "killed",
+   "expected_bmc": "killed",
+   "as_expected": true,
+   "note": ""
+  },
+  {
+   "mutant": "digest binding removed",
+   "unit": "killed",
+   "bmc": "killed",
+   "expected_unit": "killed",
+   "expected_bmc": "killed",
+   "as_expected": true,
+   "note": ""
+  },
+  {
+   "mutant": "policy binding removed",
+   "unit": "killed",
+   "bmc": "killed",
+   "expected_unit": "killed",
+   "expected_bmc": "killed",
+   "as_expected": true,
+   "note": ""
+  },
+  {
+   "mutant": "nonce not recorded",
+   "unit": "killed",
+   "bmc": "killed",
+   "expected_unit": "killed",
+   "expected_bmc": "killed",
+   "as_expected": true,
+   "note": ""
+  },
+  {
+   "mutant": "approval expiry ignored",
+   "unit": "killed",
+   "bmc": "killed",
+   "expected_unit": "killed",
+   "expected_bmc": "killed",
+   "as_expected": true,
+   "note": ""
+  },
+  {
+   "mutant": "permit expiry ignored",
+   "unit": "killed",
+   "bmc": "killed",
+   "expected_unit": "killed",
+   "expected_bmc": "killed",
+   "as_expected": true,
+   "note": ""
+  },
+  {
+   "mutant": "constraints skipped at approval",
+   "unit": "killed",
+   "bmc": "survived",
+   "expected_unit": "killed",
+   "expected_bmc": "survived",
+   "as_expected": true,
+   "note": "BMC: the constraint is re-checked at permit issue and execution, so no effect follows"
+  },
+  {
+   "mutant": "constraints skipped at execution",
+   "unit": "killed",
+   "bmc": "killed",
+   "expected_unit": "killed",
+   "expected_bmc": "killed",
+   "as_expected": true,
+   "note": ""
+  },
+  {
+   "mutant": "raising constraint passes",
+   "unit": "killed",
+   "bmc": "survived",
+   "expected_unit": "killed",
+   "expected_bmc": "survived",
+   "as_expected": true,
+   "note": "BMC: its constraint never raises; the unit test covers it"
+  },
+  {
+   "mutant": "permit equality removed",
+   "unit": "killed",
+   "bmc": "survived",
+   "expected_unit": "killed",
+   "expected_bmc": "survived",
+   "as_expected": true,
+   "note": "BMC: masked by the independent permit-ownership check"
+  },
+  {
+   "mutant": "permit not consumed",
+   "unit": "survived",
+   "bmc": "survived",
+   "expected_unit": "survived",
+   "expected_bmc": "survived",
+   "as_expected": true,
+   "note": "equivalent: after execution the state is no longer AUTHORIZED, so reuse is already refused"
+  },
+  {
+   "mutant": "notification approves",
+   "unit": "killed",
+   "bmc": "killed",
+   "expected_unit": "killed",
+   "expected_bmc": "killed",
+   "as_expected": true,
+   "note": ""
+  },
+  {
+   "mutant": "non-finite score accepted",
+   "unit": "killed",
+   "bmc": "survived",
+   "expected_unit": "killed",
+   "expected_bmc": "survived",
+   "as_expected": true,
+   "note": "BMC: NaN is still refused by the [0, 1] range check; the unit test's bool score is not"
+  },
+  {
+   "mutant": "execution failure not terminal",
+   "unit": "killed",
+   "bmc": "killed",
+   "expected_unit": "killed",
+   "expected_bmc": "killed",
+   "as_expected": true,
+   "note": ""
+  },
+  {
+   "mutant": "transition table not enforced",
+   "unit": "killed",
+   "bmc": "survived",
+   "expected_unit": "killed",
+   "expected_bmc": "survived",
+   "as_expected": true,
+   "note": "BMC: every public method checks state first; the unit test drives the table directly"
+  },
+  {
+   "mutant": "audit chain not verified",
+   "unit": "killed",
+   "bmc": "survived",
+   "expected_unit": "killed",
+   "expected_bmc": "survived",
+   "as_expected": true,
+   "note": "BMC: nothing in its alphabet tampers with the log"
+  },
+  {
+   "mutant": "duplicate proposals merge",
+   "unit": "killed",
+   "bmc": "survived",
+   "expected_unit": "killed",
+   "expected_bmc": "survived",
+   "as_expected": true,
+   "note": "BMC: proposals happen once, at setup"
+  },
+  {
+   "mutant": "signature not verified",
+   "unit": "killed",
+   "bmc": "killed",
+   "expected_unit": "killed",
+   "expected_bmc": "killed",
+   "as_expected": true,
+   "note": ""
+  },
+  {
+   "mutant": "statement verb not checked",
+   "unit": "killed",
+   "bmc": "survived",
+   "expected_unit": "killed",
+   "expected_bmc": "survived",
+   "as_expected": true,
+   "note": "BMC: every event signs the verb it submits; the unit test reuses an approve statement to revoke"
+  }
+ ]
+}

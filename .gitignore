@@ -79,8 +79,11 @@ Thumbs.db
 # Rust build artifacts
 rust_modules/**/target/
 rust_modules/**/*.rs.bk
-rust_modules/**/Cargo.lock
+# Cargo.lock is tracked: it pins the dependencies of the committed ouroboros_sync.so.
 
 # Keep the .so file in the root, but ignore in subdirectories
 rust_modules/**/*.so
 !/ouroboros_sync.so
+
+# Evidence logs referenced by assurance/evidence_manifest.json
+!assurance/evidence/*.log

@@ -1,0 +1,28 @@
+ok  unit=killed   bmc=killed   self-approval allowed
+ok  unit=killed   bmc=killed   outsider approval allowed
+ok  unit=killed   bmc=killed   digest binding removed
+ok  unit=killed   bmc=killed   policy binding removed
+ok  unit=killed   bmc=killed   nonce not recorded
+ok  unit=killed   bmc=killed   approval expiry ignored
+ok  unit=killed   bmc=killed   permit expiry ignored
+ok  unit=killed   bmc=survived constraints skipped at approval
+ok  unit=killed   bmc=killed   constraints skipped at execution
+ok  unit=killed   bmc=survived raising constraint passes
+ok  unit=killed   bmc=survived permit equality removed
+ok  unit=survived bmc=survived permit not consumed
+ok  unit=killed   bmc=killed   notification approves
+ok  unit=killed   bmc=survived non-finite score accepted
+ok  unit=killed   bmc=killed   execution failure not terminal
+ok  unit=killed   bmc=survived transition table not enforced
+ok  unit=killed   bmc=survived audit chain not verified
+ok  unit=killed   bmc=survived duplicate proposals merge
+ok  unit=killed   bmc=killed   signature not verified
+ok  unit=killed   bmc=survived statement verb not checked
+{
+ "mutants": 20,
+ "killed_by_unit_tests": 19,
+ "killed_by_bmc_depth_5": 11,
+ "killed_by_either": 19,
+ "unmodified_source_passes": true,
+ "verdicts_as_expected": true
+}

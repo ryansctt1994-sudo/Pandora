@@ -13,6 +13,11 @@ pyclamd>=0.4.0
 # System Monitoring
 psutil>=5.9.0
 
+# Ed25519 signatures for reviewer statements in ethics/authorization.py
+# (the stdlib has no asymmetric signatures; a shared-secret HMAC would let
+# whatever holds the gate forge approvals)
+cryptography>=42.0.0
+
 # Quantum processor simulation: quantum_profiles/, quantum_virtual_processor.py,
 # the ouroboros modules and PandoraLauncher.py
 numpy>=1.21.0

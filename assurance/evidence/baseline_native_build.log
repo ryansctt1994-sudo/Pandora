@@ -1,0 +1,130 @@
+======================================
+Building Ouroboros Sync Rust Module
+======================================
+
+Step 1: Building Rust module...
+✓ Rust module built successfully
+
+Step 2: Copying library to Python module directory...
+✓ Library copied successfully (Linux)
+
+Step 3: Testing the module...
+✓ Module imports successfully
+
+======================================
+Build completed successfully!
+======================================
+
+You can now use the module:
+  python3 ouroboros_sync_wrapper.py    # Run demo
+  python3 test_ouroboros_sync.py       # Run tests
+  python3 ouroboros_integration.py     # Run integration demo
+    Updating crates.io index
+     Locking 44 packages to latest compatible versions
+      Adding generic-array v0.14.7 (available: v0.14.9)
+      Adding pyo3 v0.20.3 (available: v0.30.1)
+      Adding sha2 v0.10.9 (available: v0.11.2)
+   Compiling target-lexicon v0.12.16
+   Compiling proc-macro2 v1.0.107
+   Compiling once_cell v1.21.4
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling version_check v0.9.5
+   Compiling libc v0.2.191
+   Compiling generic-array v0.14.7
+   Compiling typenum v1.20.1
+   Compiling pyo3-build-config v0.20.3
+   Compiling cfg-if v1.0.5
+   Compiling serde_core v1.0.229
+   Compiling autocfg v1.5.1
+   Compiling parking_lot_core v0.9.12
+   Compiling syn v2.0.119
+   Compiling memoffset v0.9.1
+   Compiling zmij v1.0.23
+   Compiling scopeguard v1.2.0
+   Compiling portable-atomic v1.15.0
+   Compiling smallvec v1.16.6
+   Compiling pyo3-ffi v0.20.3
+   Compiling heck v0.4.1
+   Compiling pyo3 v0.20.3
+   Compiling lock_api v0.4.14
+   Compiling block-buffer v0.10.4
+   Compiling crypto-common v0.1.7
+   Compiling syn v3.0.10
+   Compiling serde_json v1.0.154
+   Compiling serde v1.0.229
+   Compiling digest v0.10.7
+   Compiling parking_lot v0.12.5
+   Compiling pyo3-macros-backend v0.20.3
+   Compiling serde_derive v1.0.229
+   Compiling itoa v1.0.19
+   Compiling unindent v0.2.4
+   Compiling memchr v2.8.3
+   Compiling indoc v2.0.8
+   Compiling cpufeatures v0.2.17
+   Compiling sha2 v0.10.9
+   Compiling pyo3-macros v0.20.3
+   Compiling ouroboros_sync v0.1.0 (/tmp/pandora-baseline-_vdoe4yb/rust_modules/ouroboros_sync)
+warning: non-local `impl` definition, `impl` blocks should be written at the same level as their item
+  --> src/lib.rs:24:1
+   |
+24 | #[pymethods]
+   | -^^^^^^^^^^^
+   | |
+   | `PyClassImplCollector` is not local
+   | `PyClassNewTextSignature` is not local
+   | move the `impl` block outside of this function `trampoline` and up 4 bodies
+25 | impl AethelBlock {
+   |      -----------
+   |      |
+   |      `AethelBlock` is not local
+   |      `AethelBlock` is not local
+   |
+   = note: the attribute macro `pymethods` defines the non-local `impl`, and may need to be changed
+   = note: the attribute macro `pymethods` may come from an old version of the `pyo3_macros` crate, try updating your dependency with `cargo update -p pyo3_macros`
+   = note: an `impl` is never scoped, even when it is nested inside an item, as it may impact type checking outside of that item, which can be the case if neither the trait or the self type are at the same nesting level as the `impl`
+   = note: `#[warn(non_local_definitions)]` on by default
+   = note: this warning originates in the attribute macro `pymethods` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: non-local `impl` definition, `impl` blocks should be written at the same level as their item
+  --> src/lib.rs:75:1
+   |
+75 | #[pymethods]
+   | -^^^^^^^^^^^
+   | |
+   | `PyClassImplCollector` is not local
+   | `PyClassNewTextSignature` is not local
+   | move the `impl` block outside of this function `trampoline` and up 4 bodies
+76 | impl OuroborosSyncConfig {
+   |      -------------------
+   |      |
+   |      `OuroborosSyncConfig` is not local
+   |      `OuroborosSyncConfig` is not local
+   |
+   = note: the attribute macro `pymethods` defines the non-local `impl`, and may need to be changed
+   = note: the attribute macro `pymethods` may come from an old version of the `pyo3_macros` crate, try updating your dependency with `cargo update -p pyo3_macros`
+   = note: an `impl` is never scoped, even when it is nested inside an item, as it may impact type checking outside of that item, which can be the case if neither the trait or the self type are at the same nesting level as the `impl`
+   = note: this warning originates in the attribute macro `pymethods` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: non-local `impl` definition, `impl` blocks should be written at the same level as their item
+   --> src/lib.rs:137:1
+    |
+137 | #[pymethods]
+    | -^^^^^^^^^^^
+    | |
+    | `PyClassImplCollector` is not local
+    | `PyClassNewTextSignature` is not local
+    | move the `impl` block outside of this function `trampoline` and up 4 bodies
+138 | impl OuroborosSync {
+    |      -------------
+    |      |
+    |      `OuroborosSync` is not local
+    |      `OuroborosSync` is not local
+    |
+    = note: the attribute macro `pymethods` defines the non-local `impl`, and may need to be changed
+    = note: the attribute macro `pymethods` may come from an old version of the `pyo3_macros` crate, try updating your dependency with `cargo update -p pyo3_macros`
+    = note: an `impl` is never scoped, even when it is nested inside an item, as it may impact type checking outside of that item, which can be the case if neither the trait or the self type are at the same nesting level as the `impl`
+    = note: this warning originates in the attribute macro `pymethods` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: `ouroboros_sync` (lib) generated 3 warnings
+    Finished `release` profile [optimized] target(s) in 10.60s

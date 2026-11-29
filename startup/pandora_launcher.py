@@ -1,4 +1,13 @@
-import core_principles
+import os
+import sys
+
+# core_principles lives in ethics/. launch.sh runs this file from startup/,
+# where a bare "import core_principles" failed with ModuleNotFoundError, so
+# every boot fell through to safe mode.
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "ethics"))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # for "import safe_mode"
+
+import core_principles  # noqa: E402
 
 def main(safe_handoff=False):
     print(core_principles.CorePrinciples.exemplify())

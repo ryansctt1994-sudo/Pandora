@@ -2,10 +2,13 @@
 # Pandora Universal Startup - Cubic/USB Optimized
 
 cd "$(dirname "$0")"
-# Start antivirus firewall (background)
-bash security/launch_av_on_boot.sh &
-# Start adaptive firewall (background, optional)
-python3 security/fluid_firewall.py &
+# The boot chain no longer starts security/launch_av_on_boot.sh or
+# security/fluid_firewall.py. The first installed a root systemd service with
+# a placeholder path; the second flushed the host's iptables chains and set
+# DROP policies without loopback or SSH rules. Neither is a reviewed security
+# control (see security/ and assurance/findings.json PAN-029, PAN-031).
+# Starting host-firewall or antivirus services is a decision for the
+# machine's administrator, not for this script.
 
 # Main AIOS startup sequence
 cd startup

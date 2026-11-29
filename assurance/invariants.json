@@ -1,0 +1,513 @@
+{
+ "schema": "pandora-invariants/1",
+ "evidence_kinds": {
+  "unit": "example-based unit test with positive and negative controls",
+  "red_green": "test shown to fail on the previous source and pass on the fix",
+  "property": "seeded randomized test over many generated inputs",
+  "stress": "concurrent execution test",
+  "bmc": "bounded model check of the implementation (formal/authorization_bmc.py): exhaustive to a depth, not a proof",
+  "mutation": "seeded defects shown to be caught (assurance/mutation_campaign.py)",
+  "characterization": "pins current behavior, including known-bad behavior, so changes are deliberate",
+  "reading": "argued from the source only; no executed check"
+ },
+ "scope_warning": "INV-AUTH-* hold for ethics/authorization.py, a candidate that is not wired into any execution path. They constrain nothing PANDORA does today.",
+ "invariants": [
+  {
+   "id": "INV-MEM-1",
+   "component": "pandora_aios/kernel.py",
+   "statement": "0 <= memory_used <= memory_total, and memory_used equals the sum of live process allocations, under any sequence of calls from any number of threads.",
+   "enforced_by": "Kernel.create_process validation; Kernel._lock around create/kill/shutdown/list/get_memory_info",
+   "evidence": [
+    {
+     "kind": "red_green",
+     "ref": "tests/test_fail_closed_invariants.py::TestKernelMemoryAccounting"
+    },
+    {
+     "kind": "property",
+     "ref": "test_random_operation_sequences_preserve_invariant (2000 steps, seed 20251118)"
+    },
+    {
+     "kind": "stress",
+     "ref": "test_concurrent_create_kill_stress_preserves_invariant (16 threads; failed 10/10 on the unlocked kernel)"
+    }
+   ],
+   "status": "enforced",
+   "findings": [
+    "PAN-001",
+    "PAN-005"
+   ]
+  },
+  {
+   "id": "INV-MEM-2",
+   "component": "pandora_aios/kernel.py",
+   "statement": "Live process IDs are unique; creating a process never overwrites another.",
+   "enforced_by": "Kernel._new_pid",
+   "evidence": [
+    {
+     "kind": "red_green",
+     "ref": "test_pid_collision_does_not_overwrite_live_process"
+    }
+   ],
+   "status": "enforced",
+   "findings": [
+    "PAN-006"
+   ]
+  },
+  {
+   "id": "INV-ETH-1",
+   "component": "ethics/formal_constraints.py",
+   "statement": "A non-finite, non-numeric or out-of-range input never produces APPROVED, and never produces REJECTED without requires_human_review.",
+   "enforced_by": "_require_number/_require_weights in every constructor; assess_action outcome check; check_requires_oversight score check",
+   "evidence": [
+    {
+     "kind": "red_green",
+     "ref": "tests/test_fail_closed_invariants.py::TestOversightFailsClosed, TestEthicsInputContracts"
+    }
+   ],
+   "status": "enforced",
+   "findings": [
+    "PAN-002",
+    "PAN-003",
+    "PAN-007",
+    "PAN-008",
+    "PAN-009"
+   ]
+  },
+  {
+   "id": "INV-ETH-2",
+   "component": "ethics/formal_constraints.py",
+   "statement": "Every assessment score is a finite number in [0, 1]; a scorer that produces anything else yields REJECTED with review.",
+   "enforced_by": "assess_action final-score check",
+   "evidence": [
+    {
+     "kind": "property",
+     "ref": "test_scores_stay_in_unit_interval (500 cases, seed 7)"
+    },
+    {
+     "kind": "red_green",
+     "ref": "test_invalid_component_score_fails_closed"
+    }
+   ],
+   "status": "enforced",
+   "findings": [
+    "PAN-007"
+   ]
+  },
+  {
+   "id": "INV-REV-1",
+   "component": "ethics/formal_constraints.py",
+   "statement": "request_review reports success only if at least one reviewer is registered and every registered reviewer accepted; each attempt is recorded per reviewer; one reviewer counts once.",
+   "enforced_by": "HumanOversightHook.request_review / register_callback",
+   "evidence": [
+    {
+     "kind": "red_green",
+     "ref": "TestReviewDeliveryIsHonest, TestReviewNotificationSemantics"
+    }
+   ],
+   "status": "enforced",
+   "findings": [
+    "PAN-004",
+    "PAN-010"
+   ]
+  },
+  {
+   "id": "INV-REV-2",
+   "component": "ethics/formal_constraints.py, ethics/authorization.py",
+   "statement": "Notification is not approval: no notification outcome, delivered or failed, changes a decision's state or authorizes anything.",
+   "enforced_by": "HumanOversightHook statuses; AuthorizationGate.record_notification",
+   "evidence": [
+    {
+     "kind": "unit",
+     "ref": "test_requests_are_distinct_and_never_approved; TestNotificationIsNotApproval"
+    },
+    {
+     "kind": "bmc",
+     "ref": "INV-AUTH-NOTIFY"
+    },
+    {
+     "kind": "mutation",
+     "ref": "notification approves: killed"
+    }
+   ],
+   "status": "enforced (gate: candidate only)",
+   "findings": [
+    "PAN-010",
+    "PAN-011"
+   ]
+  },
+  {
+   "id": "INV-AUTH-ASSESS",
+   "component": "ethics/authorization.py",
+   "statement": "Only a valid, non-rejecting assessment moves a decision to review; an assessment never approves.",
+   "evidence": [
+    {
+     "kind": "unit",
+     "ref": "TestAssessmentIsNotAuthorization"
+    },
+    {
+     "kind": "bmc",
+     "ref": "INV-AUTH-ASSESS"
+    }
+   ],
+   "status": "candidate",
+   "findings": [
+    "PAN-011"
+   ]
+  },
+  {
+   "id": "INV-AUTH-APPROVAL",
+   "component": "ethics/authorization.py",
+   "statement": "Approval is accepted only from an authorized reviewer who is not the requester, bound to the request digest (action, scope, requester, policy) and the gate's policy version, issued in the past, unexpired, within the maximum lifetime, with an unused nonce.",
+   "evidence": [
+    {
+     "kind": "unit",
+     "ref": "TestApprovalBinding"
+    },
+    {
+     "kind": "bmc",
+     "ref": "INV-AUTH-APPROVAL"
+    },
+    {
+     "kind": "mutation",
+     "ref": "self/outsider/digest/policy/nonce/expiry mutants: killed by unit and BMC"
+    }
+   ],
+   "status": "candidate",
+   "findings": [
+    "PAN-011"
+   ]
+  },
+  {
+   "id": "INV-AUTH-REPLAY",
+   "component": "ethics/authorization.py",
+   "statement": "An approval nonce or a permit is honored at most once, across all decisions on the gate.",
+   "evidence": [
+    {
+     "kind": "unit",
+     "ref": "test_replayed_nonce_refused_across_decisions; test_permit_is_single_use"
+    },
+    {
+     "kind": "bmc",
+     "ref": "approve_replay, execute_foreign_permit events"
+    }
+   ],
+   "status": "candidate",
+   "findings": [
+    "PAN-011"
+   ]
+  },
+  {
+   "id": "INV-AUTH-CONSTRAINT",
+   "component": "ethics/authorization.py",
+   "statement": "A violated non-overridable constraint, or one that raises, ends the decision REJECTED; human approval cannot override it; no effect follows.",
+   "evidence": [
+    {
+     "kind": "unit",
+     "ref": "TestNonOverridableConstraints"
+    },
+    {
+     "kind": "bmc",
+     "ref": "INV-AUTH-CONSTRAINT"
+    }
+   ],
+   "status": "candidate",
+   "findings": [
+    "PAN-011"
+   ]
+  },
+  {
+   "id": "INV-AUTH-EXEC",
+   "component": "ethics/authorization.py",
+   "statement": "An effect occurs only with a valid assessment, a valid human approval, a permit issued after it and presented by its holder, untripped constraints and unexpired deadlines; at most once per decision.",
+   "evidence": [
+    {
+     "kind": "unit",
+     "ref": "TestPermits, TestHappyPath"
+    },
+    {
+     "kind": "bmc",
+     "ref": "INV-AUTH-EXEC, INV-AUTH-PERMIT, INV-AUTH-EXPIRY, INV-AUTH-ONCE; depth 10, 17,809 states, 2,440 reaching an effect"
+    }
+   ],
+   "status": "candidate",
+   "findings": [
+    "PAN-011"
+   ]
+  },
+  {
+   "id": "INV-AUTH-TERMINAL",
+   "component": "ethics/authorization.py",
+   "statement": "REJECTED, REVOKED, EXPIRED, EXECUTION_FAILED and EFFECT_CONFIRMED are terminal within a decision; every observed transition is in TRANSITIONS; no decision is left EXECUTING.",
+   "evidence": [
+    {
+     "kind": "unit",
+     "ref": "TestStructure"
+    },
+    {
+     "kind": "bmc",
+     "ref": "INV-AUTH-TERMINAL, INV-AUTH-TRANSITION, INV-AUTH-NO-LIMBO"
+    }
+   ],
+   "status": "candidate",
+   "findings": [
+    "PAN-011"
+   ]
+  },
+  {
+   "id": "INV-AUTH-ROLE",
+   "component": "ethics/authorization.py",
+   "statement": "No API grants authority: reviewers' public keys, policy and constraints are fixed at construction; only a statement signed by a reviewer's private key approves, rejects or revokes.",
+   "evidence": [
+    {
+     "kind": "unit",
+     "ref": "test_no_api_grants_authority; test_only_reviewers_reject; test_only_reviewers_revoke"
+    },
+    {
+     "kind": "bmc",
+     "ref": "INV-AUTH-ROLE"
+    }
+   ],
+   "status": "candidate (API-level only: same-process code can reach private state)",
+   "findings": [
+    "PAN-011"
+   ]
+  },
+  {
+   "id": "INV-AUDIT",
+   "component": "ethics/authorization.py",
+   "statement": "Every state change has exactly one audit entry; the hash chain detects alteration and deletion.",
+   "evidence": [
+    {
+     "kind": "unit",
+     "ref": "test_audit_tampering_detected"
+    },
+    {
+     "kind": "bmc",
+     "ref": "INV-AUDIT"
+    }
+   ],
+   "status": "candidate (in-memory, not persisted)",
+   "findings": [
+    "PAN-011"
+   ]
+  },
+  {
+   "id": "INV-SYNC-1",
+   "component": "rust_modules/ouroboros_sync",
+   "statement": "Only blocks with finite ergotropy are accepted; no accepted block can disable the stability check.",
+   "evidence": [
+    {
+     "kind": "red_green",
+     "ref": "tests/test_ouroboros_fail_closed.py (against a build of the previous source)"
+    },
+    {
+     "kind": "unit",
+     "ref": "cargo test: non_finite_ergotropy_is_rejected, infinite_ergotropy_cannot_disable_stability"
+    }
+   ],
+   "status": "enforced in source and in the committed ouroboros_sync.so (CI tests it)",
+   "findings": [
+    "PAN-014",
+    "PAN-019"
+   ]
+  },
+  {
+   "id": "INV-SYNC-2",
+   "component": "rust_modules/ouroboros_sync",
+   "statement": "No configuration (including one changed through Python setters) can disable the ergotropy or stability check.",
+   "evidence": [
+    {
+     "kind": "red_green",
+     "ref": "TestConfigFailsClosed"
+    },
+    {
+     "kind": "unit",
+     "ref": "config_rejects_settings_that_disable_checks"
+    }
+   ],
+   "status": "enforced in source and in the committed ouroboros_sync.so (CI tests it)",
+   "findings": [
+    "PAN-015",
+    "PAN-019"
+   ]
+  },
+  {
+   "id": "INV-SYNC-3",
+   "component": "rust_modules/ouroboros_sync",
+   "statement": "Block index continuity cannot wrap at u64::MAX.",
+   "evidence": [
+    {
+     "kind": "unit",
+     "ref": "index_overflow_does_not_wrap (fixed source only)"
+    },
+    {
+     "kind": "reading",
+     "ref": "previous code used index + 1"
+    }
+   ],
+   "status": "enforced in source",
+   "findings": [
+    "PAN-016"
+   ]
+  },
+  {
+   "id": "INV-SYNC-4",
+   "component": "rust_modules/ouroboros_sync",
+   "statement": "A block whose fields are altered fails verify_hash.",
+   "evidence": [
+    {
+     "kind": "red_green",
+     "ref": "tests/test_ouroboros_fail_closed.py::TestHashEncodingV2"
+    },
+    {
+     "kind": "property",
+     "ref": "200 seeded blocks match an independent hashlib/struct implementation"
+    },
+    {
+     "kind": "unit",
+     "ref": "cargo test: shifted_field_boundaries_hash_differently, hash_is_stable_for_a_known_block"
+    }
+   ],
+   "status": "enforced (version 2 hash, 650533e)",
+   "findings": [
+    "PAN-017"
+   ]
+  },
+  {
+   "id": "INV-BOOT-1",
+   "component": "startup/",
+   "statement": "The boot chain terminates without an interactive terminal and does not busy-loop.",
+   "evidence": [
+    {
+     "kind": "red_green",
+     "ref": "tests/test_startup_chain.py"
+    }
+   ],
+   "status": "enforced",
+   "findings": [
+    "PAN-022",
+    "PAN-023"
+   ]
+  },
+  {
+   "id": "INV-NET-1",
+   "component": "wsl_access_terminal.py",
+   "statement": "The remote shell is not network-reachable unless the operator asks; its token is not persisted where other users can read it; pre-authentication input is bounded.",
+   "evidence": [
+    {
+     "kind": "red_green",
+     "ref": "tests/test_wsl_terminal_hardening.py"
+    }
+   ],
+   "status": "enforced (transport still unencrypted)",
+   "findings": [
+    "PAN-024",
+    "PAN-025",
+    "PAN-026"
+   ]
+  },
+  {
+   "id": "INV-GIT-1",
+   "component": "repository",
+   "statement": "No code path merges into or pushes to main without human review.",
+   "evidence": [
+    {
+     "kind": "red_green",
+     "ref": "tests/test_automerge_disabled.py"
+    },
+    {
+     "kind": "reading",
+     "ref": "git grep for git push/merge/commit/reset/rebase in *.py/*.sh/*.bat/*.ps1/*.service: only automerge_script.py"
+    }
+   ],
+   "status": "enforced",
+   "findings": [
+    "PAN-027"
+   ]
+  },
+  {
+   "id": "INV-EXEC-1",
+   "component": "universal_compatibility.py",
+   "statement": "Package installation never passes a caller-supplied name to a shell.",
+   "evidence": [
+    {
+     "kind": "red_green",
+     "ref": "tests/test_universal_compatibility_install.py (subprocess mocked)"
+    }
+   ],
+   "status": "enforced",
+   "findings": [
+    "PAN-028"
+   ]
+  },
+  {
+   "id": "INV-AUTH-IDENTITY",
+   "component": "ethics/authorization.py",
+   "statement": "Every reviewer action is a statement signed with that reviewer's Ed25519 key over all its fields; the gate holds no private key, so it cannot produce one.",
+   "evidence": [
+    {
+     "kind": "unit",
+     "ref": "tests/test_authorization_gate.py::TestSignedStatements"
+    },
+    {
+     "kind": "bmc",
+     "ref": "approve/reject/revoke_forged_by_agent events"
+    },
+    {
+     "kind": "mutation",
+     "ref": "signature not verified: killed by unit and BMC"
+    }
+   ],
+   "status": "candidate",
+   "findings": [
+    "PAN-038"
+   ]
+  },
+  {
+   "id": "INV-AGENT-1",
+   "component": "self_learning_agent.py",
+   "statement": "The agent causes an outward effect only through AuthorizationGate.execute with a permit issued after a human reviewer's signed approval; it cannot approve its own proposals.",
+   "evidence": [
+    {
+     "kind": "red_green",
+     "ref": "tests/test_self_learning_agent.py"
+    }
+   ],
+   "status": "enforced for the agent; gate not operationally ratified",
+   "findings": [
+    "PAN-011",
+    "PAN-013"
+   ]
+  },
+  {
+   "id": "INV-NATIVE-1",
+   "component": "ouroboros_sync.so",
+   "statement": "The committed native binary passes the native regression tests.",
+   "evidence": [
+    {
+     "kind": "red_green",
+     "ref": "CI step 'Test the committed ouroboros_sync.so' (the previous binary failed 4 tests)"
+    }
+   ],
+   "status": "enforced by CI",
+   "findings": [
+    "PAN-019"
+   ]
+  },
+  {
+   "id": "INV-BOOT-2",
+   "component": "launch.sh",
+   "statement": "The boot chain does not start host firewall or antivirus services.",
+   "evidence": [
+    {
+     "kind": "red_green",
+     "ref": "tests/test_startup_chain.py::TestLaunchScript"
+    }
+   ],
+   "status": "enforced",
+   "findings": [
+    "PAN-031"
+   ]
+  }
+ ]
+}
