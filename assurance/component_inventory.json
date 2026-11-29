@@ -49,12 +49,10 @@
    "declared_dependency_not_installed": [],
    "external_effect_calls": [],
    "has_main_guard": true,
-   "import_time_calls": [
-    "logging.basicConfig (line 26)"
-   ],
+   "import_time_calls": [],
    "imported_by": [],
    "imported_by_tests": false,
-   "lines": 886,
+   "lines": 888,
    "optional_imports_missing": [],
    "path": "METACUBE_BLUEPRINT/panthetic_system.py",
    "sensitive_strings": [
@@ -76,19 +74,6 @@
    "lines": 338,
    "optional_imports_missing": [],
    "path": "PandoraLauncher.py",
-   "sensitive_strings": [],
-   "unresolved_imports": []
-  },
-  {
-   "declared_dependency_not_installed": [],
-   "external_effect_calls": [],
-   "has_main_guard": false,
-   "import_time_calls": [],
-   "imported_by": [],
-   "imported_by_tests": false,
-   "lines": 60,
-   "optional_imports_missing": [],
-   "path": "aios_pandora/self_learning_agent.py",
    "sensitive_strings": [],
    "unresolved_imports": []
   },
@@ -118,8 +103,8 @@
   {
    "declared_dependency_not_installed": [],
    "external_effect_calls": [
-    "subprocess.run (line 65)",
-    "subprocess.run (line 56)"
+    "subprocess.run (line 66)",
+    "subprocess.run (line 57)"
    ],
    "has_main_guard": true,
    "import_time_calls": [],
@@ -157,13 +142,13 @@
   {
    "declared_dependency_not_installed": [],
    "external_effect_calls": [
-    "subprocess.run (line 95)"
+    "subprocess.run (line 94)"
    ],
    "has_main_guard": true,
    "import_time_calls": [],
    "imported_by": [],
    "imported_by_tests": false,
-   "lines": 142,
+   "lines": 141,
    "optional_imports_missing": [],
    "path": "assurance/mutation_campaign.py",
    "sensitive_strings": [],
@@ -393,11 +378,36 @@
    "has_main_guard": false,
    "import_time_calls": [],
    "imported_by": [
+    "ethics/authorization.py",
     "formal/authorization_bmc.py",
-    "tests/test_authorization_gate.py"
+    "self_learning_agent.py",
+    "tests/test_authorization_bmc.py",
+    "tests/test_authorization_gate.py",
+    "tests/test_benchmarks.py",
+    "tests/test_core_principles_advisory.py",
+    "tests/test_fail_closed_invariants.py",
+    "tests/test_self_learning_agent.py"
    ],
    "imported_by_tests": true,
-   "lines": 466,
+   "lines": 2,
+   "optional_imports_missing": [],
+   "path": "ethics/__init__.py",
+   "sensitive_strings": [],
+   "unresolved_imports": []
+  },
+  {
+   "declared_dependency_not_installed": [],
+   "external_effect_calls": [],
+   "has_main_guard": false,
+   "import_time_calls": [],
+   "imported_by": [
+    "formal/authorization_bmc.py",
+    "self_learning_agent.py",
+    "tests/test_authorization_gate.py",
+    "tests/test_self_learning_agent.py"
+   ],
+   "imported_by_tests": true,
+   "lines": 533,
    "optional_imports_missing": [],
    "path": "ethics/authorization.py",
    "sensitive_strings": [],
@@ -409,6 +419,7 @@
    "has_main_guard": false,
    "import_time_calls": [],
    "imported_by": [
+    "self_learning_agent.py",
     "startup/pandora_launcher.py",
     "tests/test_core_principles_advisory.py"
    ],
@@ -429,6 +440,7 @@
    "imported_by": [
     "ethics/authorization.py",
     "formal/authorization_bmc.py",
+    "self_learning_agent.py",
     "tests/test_authorization_gate.py",
     "tests/test_benchmarks.py",
     "tests/test_fail_closed_invariants.py"
@@ -514,13 +526,14 @@
    "external_effect_calls": [],
    "has_main_guard": true,
    "import_time_calls": [
-    "_events (line 202)"
+    "Ed25519PrivateKey.from_private_bytes (line 44)",
+    "_events (line 225)"
    ],
    "imported_by": [
     "tests/test_authorization_bmc.py"
    ],
    "imported_by_tests": true,
-   "lines": 353,
+   "lines": 376,
    "optional_imports_missing": [],
    "path": "formal/authorization_bmc.py",
    "sensitive_strings": [],
@@ -634,8 +647,7 @@
    "external_effect_calls": [],
    "has_main_guard": true,
    "import_time_calls": [
-    "logging.basicConfig (line 27)",
-    "logger.warning (line 36)"
+    "logger.warning (line 37)"
    ],
    "imported_by": [
     "demo_new_features.py",
@@ -643,7 +655,7 @@
     "test_internet_consciousness.py"
    ],
    "imported_by_tests": true,
-   "lines": 438,
+   "lines": 440,
    "optional_imports_missing": [
     "httpx"
    ],
@@ -765,6 +777,7 @@
     "tests/test_ai_engine.py",
     "tests/test_fail_closed_invariants.py",
     "tests/test_filesystem.py",
+    "tests/test_hygiene.py",
     "tests/test_kernel.py"
    ],
    "imported_by_tests": true,
@@ -781,10 +794,11 @@
    "import_time_calls": [],
    "imported_by": [
     "tests/test_ai_engine.py",
-    "tests/test_fail_closed_invariants.py"
+    "tests/test_fail_closed_invariants.py",
+    "tests/test_hygiene.py"
    ],
    "imported_by_tests": true,
-   "lines": 132,
+   "lines": 141,
    "optional_imports_missing": [],
    "path": "pandora_aios/ai_engine.py",
    "sensitive_strings": [],
@@ -800,7 +814,7 @@
     "tests/test_filesystem.py"
    ],
    "imported_by_tests": true,
-   "lines": 75,
+   "lines": 74,
    "optional_imports_missing": [],
    "path": "pandora_aios/filesystem.py",
    "sensitive_strings": [],
@@ -832,7 +846,7 @@
     "tests/test_fail_closed_invariants.py"
    ],
    "imported_by_tests": true,
-   "lines": 272,
+   "lines": 270,
    "optional_imports_missing": [],
    "path": "pandora_aios/shell.py",
    "sensitive_strings": [
@@ -1352,9 +1366,11 @@
    "external_effect_calls": [],
    "has_main_guard": false,
    "import_time_calls": [],
-   "imported_by": [],
-   "imported_by_tests": false,
-   "lines": 60,
+   "imported_by": [
+    "tests/test_self_learning_agent.py"
+   ],
+   "imported_by_tests": true,
+   "lines": 106,
    "optional_imports_missing": [],
    "path": "self_learning_agent.py",
    "sensitive_strings": [],
@@ -1370,10 +1386,12 @@
    ],
    "imported_by": [],
    "imported_by_tests": false,
-   "lines": 38,
+   "lines": 44,
    "optional_imports_missing": [],
    "path": "setup.py",
-   "sensitive_strings": [],
+   "sensitive_strings": [
+    "sudo"
+   ],
    "unresolved_imports": []
   },
   {
@@ -1621,10 +1639,12 @@
    "declared_dependency_not_installed": [],
    "external_effect_calls": [],
    "has_main_guard": true,
-   "import_time_calls": [],
+   "import_time_calls": [
+    "Ed25519PrivateKey.generate (line 30)"
+   ],
    "imported_by": [],
    "imported_by_tests": false,
-   "lines": 406,
+   "lines": 507,
    "optional_imports_missing": [],
    "path": "tests/test_authorization_gate.py",
    "sensitive_strings": [],
@@ -1699,6 +1719,21 @@
   },
   {
    "declared_dependency_not_installed": [],
+   "external_effect_calls": [
+    "subprocess.run (line 31)"
+   ],
+   "has_main_guard": true,
+   "import_time_calls": [],
+   "imported_by": [],
+   "imported_by_tests": false,
+   "lines": 53,
+   "optional_imports_missing": [],
+   "path": "tests/test_hygiene.py",
+   "sensitive_strings": [],
+   "unresolved_imports": []
+  },
+  {
+   "declared_dependency_not_installed": [],
    "external_effect_calls": [],
    "has_main_guard": true,
    "import_time_calls": [],
@@ -1717,7 +1752,7 @@
    "import_time_calls": [],
    "imported_by": [],
    "imported_by_tests": false,
-   "lines": 118,
+   "lines": 164,
    "optional_imports_missing": [
     "ouroboros_sync"
    ],
@@ -1727,19 +1762,37 @@
   },
   {
    "declared_dependency_not_installed": [],
+   "external_effect_calls": [],
+   "has_main_guard": true,
+   "import_time_calls": [
+    "Ed25519PrivateKey.generate (line 26)"
+   ],
+   "imported_by": [],
+   "imported_by_tests": false,
+   "lines": 142,
+   "optional_imports_missing": [],
+   "path": "tests/test_self_learning_agent.py",
+   "sensitive_strings": [],
+   "unresolved_imports": []
+  },
+  {
+   "declared_dependency_not_installed": [],
    "external_effect_calls": [
-    "subprocess.run (line 28)"
+    "subprocess.run (line 28)",
+    "subprocess.run (line 91)"
    ],
    "has_main_guard": true,
    "import_time_calls": [],
    "imported_by": [],
    "imported_by_tests": false,
-   "lines": 81,
+   "lines": 97,
    "optional_imports_missing": [
     "safe_mode"
    ],
    "path": "tests/test_startup_chain.py",
-   "sensitive_strings": [],
+   "sensitive_strings": [
+    "iptables"
+   ],
    "unresolved_imports": []
   },
   {
@@ -1770,7 +1823,7 @@
    "import_time_calls": [],
    "imported_by": [],
    "imported_by_tests": false,
-   "lines": 186,
+   "lines": 188,
    "optional_imports_missing": [],
    "path": "tests/test_wsl_terminal_hardening.py",
    "sensitive_strings": [],
@@ -1831,8 +1884,7 @@
    "external_effect_calls": [],
    "has_main_guard": true,
    "import_time_calls": [
-    "print (line 48)",
-    "logging.basicConfig (line 51)"
+    "print (line 48)"
    ],
    "imported_by": [
     "demo_new_features.py",
@@ -1841,7 +1893,7 @@
     "test_elder_sister.py"
    ],
    "imported_by_tests": true,
-   "lines": 611,
+   "lines": 613,
    "optional_imports_missing": [
     "httpx"
    ],
@@ -1872,14 +1924,14 @@
    "subroutine_ai.py",
    "test_internet_consciousness.py",
    "test_reset_session.py",
+   "tests/test_hygiene.py",
    "tests/test_startup_chain.py",
    "tests/test_wsl_terminal_hardening.py",
    "universal_compatibility.py",
    "wsl_access_terminal.py"
   ],
-  "files": 113,
+  "files": 115,
   "import_time_side_effects": [
-   "METACUBE_BLUEPRINT/panthetic_system.py",
    "assimilate.py",
    "formal/authorization_bmc.py",
    "gemini_xai_example.py",
@@ -1889,6 +1941,8 @@
    "quantum_profiles/__init__.py",
    "setup.py",
    "test_ouroboros_sync.py",
+   "tests/test_authorization_gate.py",
+   "tests/test_self_learning_agent.py",
    "xai_api_integration.py"
   ],
   "needs_uninstalled_declared_dependency": [
@@ -1904,7 +1958,6 @@
    "Launch_AI.py",
    "METACUBE_BLUEPRINT/panthetic_system.py",
    "PandoraLauncher.py",
-   "aios_pandora/self_learning_agent.py",
    "assurance/collect_evidence.py",
    "assurance/inventory.py",
    "assurance/mutation_campaign.py",
@@ -1935,7 +1988,6 @@
    "security/antivirus_launcher.py",
    "security/fluid_firewall.py",
    "security/quantum_mirror_firewall.py",
-   "self_learning_agent.py",
    "setup.py",
    "startup/health_monitor.py",
    "system_monitoring.py"

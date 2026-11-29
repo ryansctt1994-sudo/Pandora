@@ -1,9 +1,9 @@
 {
  "generated_by": "assurance/collect_evidence.py",
- "generated_at_utc": "2026-11-29T11:14:28+00:00",
+ "generated_at_utc": "2026-11-29T16:31:32+00:00",
  "repository": "ryansctt1994-sudo/Pandora",
  "baseline_commit": "55a4c61fd268cc5ca33b0365683414a6f8efa2da",
- "evidence_commit": "29c5b97e308913cbfc5d278743db833eb444c5dc",
+ "evidence_commit": "6f5ba80edcc8c9c39d1295c66227984d368f3def",
  "working_tree_clean_at_start": true,
  "nature_of_evidence": "Self-generated: produced by the same author as the changes it checks, in one environment. Not independently reproduced. A SHA-256 identifies an artifact; it does not establish that the artifact's claims are true.",
  "environment": {
@@ -23,10 +23,10 @@
   "formal/authorization_bmc.py": "deterministic; no randomness"
  },
  "native_binary": {
-  "committed_sha256": "cb20f34f5bd105ae7ff142b22eb12df9dc133941a7a8ed1a8b566f37cf67d832",
-  "fresh_build_sha256": "565c73a6b87e9b582095527501841e9375d4671506cfb43ae2736908e4a06d83",
-  "bit_identical": false,
-  "note": "The committed binary was built with rustc 1.93.0 and pyo3 0.20.3 (strings in the binary) and predates the native fixes. No recipe reproduces it."
+  "committed_sha256": "ee85dac41ed2c75fbd5dee440b1ac7eab60c69fcf1b5d927646bb4c402c8055a",
+  "fresh_build_sha256": "ee85dac41ed2c75fbd5dee440b1ac7eab60c69fcf1b5d927646bb4c402c8055a",
+  "bit_identical": true,
+  "note": "Provenance and recipe: assurance/native_binary_provenance.json. bit_identical is expected only with the same toolchain and CARGO_HOME."
  },
  "steps": [
   {
@@ -39,8 +39,8 @@
    "as_expected": true,
    "seconds": 0.03,
    "log": "assurance/evidence/static_portable_paths.log",
-   "log_sha256": "578c4bf7beca0e20d8aa1d967b9652b4dcee3d77993397bac7bfe1c366cf819e",
-   "last_line": "All 187 paths are portable."
+   "log_sha256": "ea6024eff19006ec4fca501b69b2572ef99b7c4b8de3a6968f56b9c9a11db16f",
+   "last_line": "All 213 paths are portable."
   },
   {
    "name": "static_compile",
@@ -50,7 +50,7 @@
    "exit_code": 0,
    "expected_exit_code": 0,
    "as_expected": true,
-   "seconds": 0.33,
+   "seconds": 0.31,
    "log": "assurance/evidence/static_compile.log",
    "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
    "last_line": ""
@@ -65,8 +65,8 @@
    "as_expected": true,
    "seconds": 0.19,
    "log": "assurance/evidence/static_duplicate_definitions.log",
-   "log_sha256": "0d2afbf74fee38a4254e4c33c38ec7bc571668e2269f59cdbdc1abfb6a639093",
-   "last_line": "No duplicate definitions in 113 files."
+   "log_sha256": "7cc90f075343dd408b78612bacfa51367bfbbd0d7159460b672ed5bf76276fea",
+   "last_line": "No duplicate definitions in 115 files."
   },
   {
    "name": "pytest_committed_native_binary",
@@ -75,13 +75,13 @@
    "env": {
     "PANDORA_REQUIRE_NATIVE": "1"
    },
-   "exit_code": 1,
-   "expected_exit_code": 1,
+   "exit_code": 0,
+   "expected_exit_code": 0,
    "as_expected": true,
-   "seconds": 26.37,
+   "seconds": 30.46,
    "log": "assurance/evidence/pytest_committed_native_binary.log",
-   "log_sha256": "b16f2167def519850a99b0ce594e40f4cecdba269fd635c659788384923dc703",
-   "last_line": "4 failed, 255 passed, 1 skipped, 3 warnings in 25.31s"
+   "log_sha256": "a8b0e71894e20822090c8f26fdc10c65ba2f6ae795295545b41ca1ee1aa237b4",
+   "last_line": "285 passed, 1 skipped in 29.59s"
   },
   {
    "name": "cargo_fmt_check",
@@ -91,7 +91,7 @@
    "exit_code": 0,
    "expected_exit_code": 0,
    "as_expected": true,
-   "seconds": 0.14,
+   "seconds": 0.16,
    "log": "assurance/evidence/cargo_fmt_check.log",
    "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
    "last_line": ""
@@ -104,10 +104,10 @@
    "exit_code": 0,
    "expected_exit_code": 0,
    "as_expected": true,
-   "seconds": 0.43,
+   "seconds": 9.46,
    "log": "assurance/evidence/cargo_check.log",
-   "log_sha256": "7271df4067fd564fb6675631151bb21790e73be1193ed06701a73f87946cc6f8",
-   "last_line": "    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.38s"
+   "log_sha256": "18454913ec41b35d508c3b46b976d140f7d445d63545bc092b3965914aa850a0",
+   "last_line": "    Finished `dev` profile [unoptimized + debuginfo] target(s) in 9.41s"
   },
   {
    "name": "cargo_clippy",
@@ -117,10 +117,10 @@
    "exit_code": 0,
    "expected_exit_code": 0,
    "as_expected": true,
-   "seconds": 0.21,
+   "seconds": 0.64,
    "log": "assurance/evidence/cargo_clippy.log",
-   "log_sha256": "a5f4c585ee974ca44916ac30a98bbc189e067a7e0a6bc6d2e8d6bc525be724af",
-   "last_line": "Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.09s"
+   "log_sha256": "5a3f42032bc2415a2cdb1aad6fca58e189e0e62b318a331fbb8d36ed467cf514",
+   "last_line": "    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.50s"
   },
   {
    "name": "cargo_test",
@@ -130,10 +130,10 @@
    "exit_code": 0,
    "expected_exit_code": 0,
    "as_expected": true,
-   "seconds": 0.12,
+   "seconds": 0.14,
    "log": "assurance/evidence/cargo_test.log",
-   "log_sha256": "78f5c9ece23a589697e5f15b962ff144352d2325808f59114b3109ff97586334",
-   "last_line": "     Running unittests src/lib.rs (target/release/deps/ouroboros_sync-d9c0625dbbc73a9a)"
+   "log_sha256": "5d1408e9101ee08dcb702f8c3b3cdb68de413344e0b1b1c0fe3a533b40803017",
+   "last_line": "     Running unittests src/lib.rs (target/release/deps/ouroboros_sync-8f1b8fe0ea4405e5)"
   },
   {
    "name": "cargo_audit",
@@ -143,9 +143,9 @@
    "exit_code": 0,
    "expected_exit_code": 0,
    "as_expected": true,
-   "seconds": 0.84,
+   "seconds": 5.13,
    "log": "assurance/evidence/cargo_audit.log",
-   "log_sha256": "53e681acb2124526fa643b6916e02494700db819ae3ed0f9704a588ae1bd6bf2",
+   "log_sha256": "1f9ff911bfc2c39ad12f1f23ac10eeae33d04c26a8f6a2460fe2dec36d0ed51f",
    "last_line": "    Scanning Cargo.lock for vulnerabilities (31 crate dependencies)"
   },
   {
@@ -156,10 +156,10 @@
    "exit_code": 0,
    "expected_exit_code": 0,
    "as_expected": true,
-   "seconds": 0.11,
+   "seconds": 0.1,
    "log": "assurance/evidence/native_build.log",
-   "log_sha256": "8fcaeeb1cb3f501cb8981a9e6e8fe510eb4e160e52d87dfc9e89f5b1e6314fa0",
-   "last_line": "    Finished `release` profile [optimized] target(s) in 0.03s"
+   "log_sha256": "8a4a6feec430b4c05e64e0b99d95fb4c4c95722ada5f280457bdcbd4bc88ce7d",
+   "last_line": "    Finished `release` profile [optimized] target(s) in 0.02s"
   },
   {
    "name": "pytest_fresh_native_build",
@@ -171,10 +171,10 @@
    "exit_code": 0,
    "expected_exit_code": 0,
    "as_expected": true,
-   "seconds": 25.7,
+   "seconds": 29.86,
    "log": "assurance/evidence/pytest_fresh_native_build.log",
-   "log_sha256": "1ca8cf8951a9989666654c489d244bf7351b697609ee6e382912bf44c21b36dc",
-   "last_line": "259 passed, 1 skipped, 3 warnings in 24.59s"
+   "log_sha256": "bba95b278b60c29f9a8c8b66770bd71e1f13e1c2323881f86d32a1f23545a60b",
+   "last_line": "285 passed, 1 skipped in 29.00s"
   },
   {
    "name": "bmc_depth_8",
@@ -184,9 +184,9 @@
    "exit_code": 0,
    "expected_exit_code": 0,
    "as_expected": true,
-   "seconds": 28.33,
+   "seconds": 41.91,
    "log": "assurance/evidence/bmc_depth_8.log",
-   "log_sha256": "410887e599c8ae1473bf5819d006d87390e6c9b12036a1f3ca815d068f3af13e",
+   "log_sha256": "4143bc9c130a557953dce4931d406932e257b1b817ee714a702c00ff5c14e16c",
    "last_line": "No invariant violated within the bound."
   },
   {
@@ -197,9 +197,9 @@
    "exit_code": 0,
    "expected_exit_code": 0,
    "as_expected": true,
-   "seconds": 95.32,
+   "seconds": 143.32,
    "log": "assurance/evidence/bmc_depth_10.log",
-   "log_sha256": "2510877b5ded90ecee1039e41abfc84533af0c489692fdb3e9393fdebd39921f",
+   "log_sha256": "bd99112a42ab457a1826fedb3946ec961ba9bb3b49058a87e4aba2c0d78c5918",
    "last_line": "No invariant violated within the bound."
   },
   {
@@ -210,9 +210,9 @@
    "exit_code": 0,
    "expected_exit_code": 0,
    "as_expected": true,
-   "seconds": 65.09,
+   "seconds": 94.35,
    "log": "assurance/evidence/mutation_campaign.log",
-   "log_sha256": "ee5ad9e8dee0f4c309304c6b61541e6a178fc1786314df8df5fe084e85c429f4",
+   "log_sha256": "cfdee0770a94b1b4e12c385a2f5fa1f525ab9b72262d2fd31626ff9bc3b0c9eb",
    "last_line": "}"
   },
   {
@@ -223,20 +223,20 @@
    "exit_code": 0,
    "expected_exit_code": 0,
    "as_expected": true,
-   "seconds": 0.74,
+   "seconds": 0.59,
    "log": "assurance/evidence/inventory.log",
    "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
    "last_line": ""
   },
   {
    "name": "baseline_worktree_add",
-   "command": "git worktree add --detach /tmp/pandora-baseline-zkjbc3rr 55a4c61fd268cc5ca33b0365683414a6f8efa2da",
+   "command": "git worktree add --detach /tmp/pandora-baseline-_vdoe4yb 55a4c61fd268cc5ca33b0365683414a6f8efa2da",
    "cwd": ".",
    "env": {},
    "exit_code": 0,
    "expected_exit_code": 0,
    "as_expected": true,
-   "seconds": 0.04,
+   "seconds": 0.03,
    "log": "assurance/evidence/baseline_worktree_add.log",
    "log_sha256": "166f7239eb124fba19f068f60c7b8806cb53b1f93cdc1f4caea998a413417beb",
    "last_line": "Preparing worktree (detached HEAD 55a4c61)"
@@ -251,10 +251,10 @@
    "exit_code": 0,
    "expected_exit_code": 0,
    "as_expected": true,
-   "seconds": 12.61,
+   "seconds": 10.68,
    "log": "assurance/evidence/baseline_native_build.log",
-   "log_sha256": "88248c6e00b6fb1567cb5af39a4d59921b6e5beea537e7d6506dcc396a45a806",
-   "last_line": "    Finished `release` profile [optimized] target(s) in 12.51s"
+   "log_sha256": "e7b24d0ad48e5335f2e80078fd74c4eccf14c476b818b23c2f11a917efba44bc",
+   "last_line": "    Finished `release` profile [optimized] target(s) in 10.60s"
   },
   {
    "name": "baseline_pytest",
@@ -264,20 +264,20 @@
    "exit_code": 0,
    "expected_exit_code": 0,
    "as_expected": true,
-   "seconds": 18.31,
+   "seconds": 17.6,
    "log": "assurance/evidence/baseline_pytest.log",
-   "log_sha256": "708c45ce8cf4f33c955679a4cce803c0e62d6062780c3d0586fe7b6927a02131",
-   "last_line": "149 passed, 1 skipped, 3 warnings in 17.23s"
+   "log_sha256": "feecadb9b1a519382bb112201d27f8d2103515dcbbe2e5ae914093c7bc4321ff",
+   "last_line": "149 passed, 1 skipped, 3 warnings in 17.00s"
   },
   {
    "name": "baseline_worktree_remove",
-   "command": "git worktree remove --force /tmp/pandora-baseline-zkjbc3rr",
+   "command": "git worktree remove --force /tmp/pandora-baseline-_vdoe4yb",
    "cwd": ".",
    "env": {},
    "exit_code": 0,
    "expected_exit_code": 0,
    "as_expected": true,
-   "seconds": 0.07,
+   "seconds": 0.03,
    "log": "assurance/evidence/baseline_worktree_remove.log",
    "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
    "last_line": ""
@@ -286,20 +286,22 @@
  "all_steps_as_expected": true,
  "source_sha256": {
   "pandora_aios/kernel.py": "789b47c92ec026715f36c1325b3d86bbc715926626ac74726bab5442b8f08c01",
-  "pandora_aios/shell.py": "6ec4cc82de71106f4e6e1b36b2ab11f363ca050b3efa95c7a1a2aa4d4b4b0f8b",
+  "pandora_aios/shell.py": "f03b0195cedc10bb005c5d30d49e22ec423602fe7b6689f05ec028f82de3da9a",
   "ethics/formal_constraints.py": "2039d9d59c4497471a53773d99a53df2f0eea046e2c6de3152be51b6a2055d49",
-  "ethics/authorization.py": "a44f97293880d1eb723e6cd932a9c90a8bab2991dac33f9ace2abca96786f7d9",
+  "ethics/authorization.py": "eced785c3d1b86ecb7b6abb160e502bc6b4b0356d0d1a91b7e6157b4927241aa",
   "ethics/core_principles.py": "1673ae5e686ac7864ae278d467da555337f5ebb4ecfd98dc935b49d700bc2209",
-  "formal/authorization_bmc.py": "ebb19ef7d6b07d2ef6322ad03fd7a6c3a7e6e3b5ebab368b76c328c50d103f40",
-  "rust_modules/ouroboros_sync/src/lib.rs": "0b5190f92e6e6564e6a19217c4b1775790b0eab182ae89bd4c3b8d11ca4eceb8",
-  "rust_modules/ouroboros_sync/Cargo.toml": "a4f0f8b6cc2a686c22e72d7eb85277b6ab67b5b25477bc88beee966704ac98a3",
+  "formal/authorization_bmc.py": "382a2880440bab6f7474be4676706e3e35f094ab0d66a0d9ad4a1d2c4db52e22",
+  "rust_modules/ouroboros_sync/src/lib.rs": "59f8829df5249c9839f0950f566afa04ec09ecad53ede3c9fe1dd9d417408da2",
+  "rust_modules/ouroboros_sync/Cargo.toml": "5f9d6198954f7ef94f720687449e79565cec56acf87880697da74e865264639c",
+  "rust_modules/ouroboros_sync/Cargo.lock": "32743b6b9a87b30e076cdc15c5195441fd5ad1b88421ffc338305050a8f651d6",
+  "assurance/native_binary_provenance.json": "76bf70f9ef3b5f44d2a1ac3cd033ab11c5687cd273b3c2980cd47f921154dc1f",
   "startup/safe_mode.py": "5440e328b97f1bb30f58c1da3d0220360f6fb528f5d76b755b2f255f9d637f73",
   "startup/pandora_launcher.py": "e1a882f5d5c46d733bd5187c91e01a28ee7c1e20b79943540e28338ad884f279",
   "wsl_access_terminal.py": "df001a6cc92d98382997c95024c9728e9e0706e60c088b25b2c6286380d984cf",
   "automerge_script.py": "49fe6470dfa6c93029449b538704992dd6bba213b0f8f1ced608271c03dcb490",
   "universal_compatibility.py": "8c8a582116611edba313a65331710370023b8bb137f6f6e79913d47f33bcf4a5",
-  "ouroboros_sync.so": "cb20f34f5bd105ae7ff142b22eb12df9dc133941a7a8ed1a8b566f37cf67d832",
-  "assurance/invariants.json": "ce5bd132a327e4d02330b27b9e00264c7796cb973bbe455fbd7a87807b7664af",
-  "assurance/findings.json": "b9c96ae22eaad1b886ac07c93a5da90bd07e2eee7534a224b50b93b4748f82b4"
+  "ouroboros_sync.so": "ee85dac41ed2c75fbd5dee440b1ac7eab60c69fcf1b5d927646bb4c402c8055a",
+  "assurance/invariants.json": "1066e4fdefdc27433b3c49326a6629ec19401f57314ee7eb580e47a54b888d4e",
+  "assurance/findings.json": "8e5116ba521e86715cafc5b73329935efd23939f9b247344c5a069483a9a0738"
  }
 }

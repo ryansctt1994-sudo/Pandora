@@ -19,4 +19,4 @@ You can now use the module:
   python3 ouroboros_sync_wrapper.py    # Run demo
   python3 test_ouroboros_sync.py       # Run tests
   python3 ouroboros_integration.py     # Run integration demo
-    Finished `release` profile [optimized] target(s) in 0.03s
+    Finished `release` profile [optimized] target(s) in 0.02s

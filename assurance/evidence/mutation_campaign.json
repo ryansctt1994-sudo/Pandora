@@ -2,7 +2,7 @@
  "summary": {
   "mutants": 20,
   "killed_by_unit_tests": 19,
-  "killed_by_bmc_depth_5": 12,
+  "killed_by_bmc_depth_5": 11,
   "killed_by_either": 19,
   "unmodified_source_passes": true,
   "verdicts_as_expected": true
@@ -171,7 +171,7 @@
    "note": "BMC: proposals happen once, at setup"
   },
   {
-   "mutant": "revoke by anyone",
+   "mutant": "signature not verified",
    "unit": "killed",
    "bmc": "killed",
    "expected_unit": "killed",
@@ -180,13 +180,13 @@
    "note": ""
   },
   {
-   "mutant": "reject by anyone",
+   "mutant": "statement verb not checked",
    "unit": "killed",
-   "bmc": "killed",
+   "bmc": "survived",
    "expected_unit": "killed",
-   "expected_bmc": "killed",
+   "expected_bmc": "survived",
    "as_expected": true,
-   "note": "unit test added after this campaign first found the gap"
+   "note": "BMC: every event signs the verb it submits; the unit test reuses an approve statement to revoke"
   }
  ]
 }

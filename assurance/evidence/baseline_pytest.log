@@ -23,4 +23,4 @@ test_quantum_profiles.py::test_custom_model
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
 =========================== short test summary info ============================
 SKIPPED [1] test_reset_session.py:142: tkinter not available in test environment
-149 passed, 1 skipped, 3 warnings in 17.23s
+149 passed, 1 skipped, 3 warnings in 17.00s

@@ -16,12 +16,12 @@ ok  unit=killed   bmc=killed   execution failure not terminal
 ok  unit=killed   bmc=survived transition table not enforced
 ok  unit=killed   bmc=survived audit chain not verified
 ok  unit=killed   bmc=survived duplicate proposals merge
-ok  unit=killed   bmc=killed   revoke by anyone
-ok  unit=killed   bmc=killed   reject by anyone
+ok  unit=killed   bmc=killed   signature not verified
+ok  unit=killed   bmc=survived statement verb not checked
 {
  "mutants": 20,
  "killed_by_unit_tests": 19,
- "killed_by_bmc_depth_5": 12,
+ "killed_by_bmc_depth_5": 11,
  "killed_by_either": 19,
  "unmodified_source_passes": true,
  "verdicts_as_expected": true
