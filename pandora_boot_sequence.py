@@ -278,7 +278,7 @@ class PandoraBootSequence:
             # Check if ethics files exist
             ethics_files = [
                 'ethics/core_principles.py',
-                'ETHICS.md'
+                'docs/ETHICS.md'
             ]
             
             found = sum(1 for f in ethics_files if os.path.exists(f))

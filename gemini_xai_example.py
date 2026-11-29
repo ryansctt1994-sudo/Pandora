@@ -32,7 +32,7 @@ except ImportError:
 
 def load_gemini_script() -> str:
     """Load the complete Gemini script content"""
-    gemini_file = Path(__file__).parent / "gemini_script_content.md"
+    gemini_file = Path(__file__).parent / "docs" / "gemini_script_content.md"
     
     if not gemini_file.exists():
         print(f"ERROR: {gemini_file} not found")

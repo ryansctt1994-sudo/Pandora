@@ -330,11 +330,11 @@ class PandoraDiagnostics:
         
         expected_root = [
             "README.md",
-            "PANDORA25.zip",
+            "docs/archive/PANDORA25.zip",
             "automerge_script.py",
             "quantum_virtual_processor.py",
             "self_learning_agent.py",
-            "gemini_script_content.md",
+            "docs/gemini_script_content.md",
             "diagnostic_system.py"
         ]
         

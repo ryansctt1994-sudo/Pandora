@@ -26,7 +26,7 @@ else:
 datas = [
     ('quantum_profiles', 'quantum_profiles'),
     ('README.md', '.'),
-    ('IMPLEMENTATION_SUMMARY.md', '.'),
+    ('docs/IMPLEMENTATION_SUMMARY.md', 'docs'),
 ]
 
 # Hidden imports that PyInstaller might miss

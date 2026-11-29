@@ -35,7 +35,7 @@
 
 ### Relationship to Ouroboros
 
-The **Ouroboros** overlay (see [`ouroboros_overlay.py`](./ouroboros_overlay.py)) represents self-referential, recursive verification patterns. LOL:D sessions leverage this through:
+The **Ouroboros** overlay (see [`ouroboros_overlay.py`](../ouroboros_overlay.py)) represents self-referential, recursive verification patterns. LOL:D sessions leverage this through:
 
 - Self-checking loops (outputs become inputs for verification)
 - Genetic memory preservation (tracking lineage of decisions across session iterations)
@@ -1265,7 +1265,7 @@ RISKS: [List potential hidden coupling]
 
 ### Pandora Repository Files
 
-- **[ouroboros_overlay.py](./ouroboros_overlay.py)**: Quantum overlay implementing self-referential verification patterns. Demonstrates ternary qutrit states, matter/antimatter phase encoding, and genetic memory preservation—core concepts for recursive validation in LOL:D sessions.
+- **[ouroboros_overlay.py](../ouroboros_overlay.py)**: Quantum overlay implementing self-referential verification patterns. Demonstrates ternary qutrit states, matter/antimatter phase encoding, and genetic memory preservation—core concepts for recursive validation in LOL:D sessions.
 
 - **[ARCHITECTURE.md](./ARCHITECTURE.md)**: System architecture documentation showing kernel, AI engine, and file system components. Useful for understanding component boundaries before making changes.
 
