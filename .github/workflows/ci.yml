@@ -38,9 +38,6 @@ jobs:
       - name: Build ouroboros_sync from rust_modules/
         # The tests then run against this build of the Rust source instead of
         # the committed ouroboros_sync.so (which needs Python 3.12+).
-        # pyo3 0.20 predates Python 3.13; its stable-ABI fallback covers it.
-        env:
-          PYO3_USE_ABI3_FORWARD_COMPATIBILITY: "1"
         run: bash build_ouroboros_sync.sh
 
       - name: Install test dependencies

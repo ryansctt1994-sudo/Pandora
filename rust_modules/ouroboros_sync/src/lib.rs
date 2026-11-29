@@ -6,7 +6,7 @@ use sha2::{Digest, Sha256};
 
 /// Represents a block from Æthel Forge
 #[derive(Debug, Clone, Serialize, Deserialize)]
-#[pyclass]
+#[pyclass(from_py_object)]
 pub struct AethelBlock {
     #[pyo3(get, set)]
     pub index: u64,
@@ -63,7 +63,7 @@ impl AethelBlock {
 
 /// Configuration for Ouroboros sync
 #[derive(Debug, Clone)]
-#[pyclass]
+#[pyclass(from_py_object)]
 pub struct OuroborosSyncConfig {
     #[pyo3(get, set)]
     pub ergotropy_threshold: f64,
@@ -311,8 +311,8 @@ impl OuroborosSync {
     }
 
     /// Get stability statistics
-    pub fn get_stability_stats(&self) -> PyResult<Py<PyDict>> {
-        Python::with_gil(|py| {
+    pub fn get_stability_stats(&self, py: Python<'_>) -> PyResult<Py<PyDict>> {
+        {
             let dict = PyDict::new(py);
             
             if self.stability_history.is_empty() {
@@ -336,8 +336,8 @@ impl OuroborosSync {
                 dict.set_item("count", self.stability_history.len())?;
             }
             
-            Ok(dict.into())
-        })
+            Ok(dict.unbind())
+        }
     }
 
     /// Reset the blockchain
@@ -423,7 +423,7 @@ impl OuroborosSync {
 
 /// Python module definition
 #[pymodule]
-fn ouroboros_sync(_py: Python, m: &PyModule) -> PyResult<()> {
+fn ouroboros_sync(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<AethelBlock>()?;
     m.add_class::<OuroborosSyncConfig>()?;
     m.add_class::<ValidationResult>()?;
