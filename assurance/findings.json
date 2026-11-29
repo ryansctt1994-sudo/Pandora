@@ -436,8 +436,12 @@
    "evidence": "mocked: 'x; touch PWNED' reached subprocess.run with shell=True; no caller passes untrusted names",
    "invariant": "INV-EXEC-1",
    "fix_commit": "b26a3a0",
-   "status": "fixed",
-   "ci": "pending: b26a3a0 not yet run by CI"
+   "status": "ci_verified",
+   "ci": {
+    "run": "https://github.com/ryansctt1994-sudo/Pandora/actions/runs/46256350001",
+    "head_sha": "e77ccc613acdf084d8887b13174532f8192b8410",
+    "result": "python 3.11, 3.12, 3.13 success; 260 passed, 0 skipped (3.13 job)"
+   }
   },
   {
    "id": "PAN-029",
