@@ -76,5 +76,21 @@ class TestStartupChain(unittest.TestCase):
         self.assertEqual(len(calls), safe_mode.MAX_CONSECUTIVE_ERRORS)
 
 
+
+class TestLaunchScript(unittest.TestCase):
+    def test_boot_does_not_start_host_security_scripts(self):
+        """Regression (PAN-031): launch.sh started the AV installer and the
+        iptables firewall in the background on every boot."""
+        with open(os.path.join(ROOT, "launch.sh")) as handle:
+            commands = [line.split("#")[0] for line in handle]
+        executed = " ".join(commands)
+        self.assertNotIn("security/", executed)
+        self.assertIn("python3 pandora_launcher.py", executed)  # control: the boot chain is intact
+
+    def test_launch_script_parses(self):
+        result = subprocess.run(["bash", "-n", os.path.join(ROOT, "launch.sh")],
+                                capture_output=True, text=True, timeout=10)
+        self.assertEqual(result.returncode, 0, result.stderr)
+
 if __name__ == "__main__":
     unittest.main()
