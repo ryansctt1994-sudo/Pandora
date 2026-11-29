@@ -47,7 +47,7 @@ tools (the WSL terminal, the installers) and everything else act without one.
 | `fabric_ai_core.py`, `consciousness_neuroscience.py`, `internet_consciousness_stream.py`, `scientific_research_tracker.py`, `pandora_knowledge_base.py`, `pandora_chatbot.py`, `diagnostic_system.py`, `multi_os_boot_manager.py`, `universal_compatibility.py` | Implemented, not reviewed in depth | Reached from `pandora_boot_sequence.py`. Only the external-effect calls were reviewed. `multi_os_boot_manager.py` only reads (`lsblk`, `/proc/mounts`, `grub.cfg`). `universal_compatibility.py` package installation was hardened (PAN-028). |
 | `xai_api_integration.py`, `gemini_xai_example.py` | Implemented; needs network and a key | The key comes from `XAI_API_KEY`. A regex scan of tracked files found no committed secrets. The scan is not exhaustive. |
 | `resonance_chamber.py` | Implemented | System-wide input hooks that only count events (PAN-032). |
-| `METACUBE_BLUEPRINT/`, `ELPIS_transcript/`, `notes/`, `PANDORA25.zip`, `*.md` research documents | Specification only, or research text | Not executable claims. Not reviewed for correctness. |
+| `METACUBE_BLUEPRINT/`, `docs/` (vision and research documents, `ELPIS_transcript/`, `notes/`, `archive/PANDORA25.zip`) | Specification only, or research text | Not executable claims. Not reviewed for correctness. |
 
 ## Trust boundaries and authority
 

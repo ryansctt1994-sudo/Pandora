@@ -1,372 +1,162 @@
-# Pandora AIOS
+# Pandora
 
-An educational AIOS simulation framework; not a production operating system or validated host security service.
+[![CI](https://github.com/ryansctt1994-sudo/Pandora/actions/workflows/ci.yml/badge.svg)](https://github.com/ryansctt1994-sudo/Pandora/actions/workflows/ci.yml)
 
-## Security status (current)
+**An experimental runtime for governed AI-agent execution.** An agent may
+*propose* an action. Only a human reviewer's cryptographically signed approval
+of that exact action lets it run. The effect is then verified and recorded in
+a tamper-evident ledger.
 
-**Pandora's experimental QuantumMirrorFirewall, AntiviralFirewall and FluidFirewall are disabled.** Earlier implementations could reset UFW or flush iptables chains, alter default networking policy, and run without validated scanner evidence. Their entrypoints now refuse operation before host firewall changes. The bundled privileged antivirus autostart installer is also disabled, and the scanner launcher no longer attempts automatic sudo service management. This repository does **not** provide verified malware protection. See [firewall quarantine](./security/FIREWALL_QUARANTINE.md).
+Pandora started as an ambitious exploration of an "AI operating system". Its
+most solid part turned out to be the machinery that decides whether an AI may
+act. That machinery is the focus now.
 
-## Overview
+> Intelligence may propose. Authority must authorize. Reality must verify.
+> Execution must remain accountable.
 
-Pandora AIOS is an educational and experimental project that combines traditional operating system concepts with artificial intelligence. It provides a virtual environment where you can:
-
-- Manage processes with AI-assisted scheduling
-- Monitor system health with AI analysis
-- Interact through a command-line shell
-- Work with a virtual file system
-- Experience AI-driven system optimization
-
-## Documentation
-
-- **[LOL:D Session Guide](./LOLD_SESSION_GUIDE.md)** - Comprehensive guide for conducting GitHub Copilot sessions with epistemic rigor, including LOL:D (Linguistically Optimized Ledger: Delta) and LOL:OB8 methodologies
-
-## Features
-
-### Core Components
-
-1. **Kernel** - Manages processes, memory, and system resources
-   - Process creation and termination
-   - Memory management
-   - Process state tracking
-   - AI-assisted process handling
-
-2. **AI Engine** - Provides intelligent system operations
-   - Process priority optimization
-   - Memory usage prediction
-   - System health analysis
-   - Action recommendations
-
-3. **File System** - Virtual file system interface
-   - File creation, reading, writing, and deletion
-   - File listing and information
-   - Storage management
-
-4. **Shell** - Interactive command-line interface
-   - Process management commands
-   - File system operations
-   - AI engine control
-   - System monitoring
-
-## Installation
+## Try it in one minute
 
 ```bash
-# Clone the repository
-git clone https://github.com/janschulzik-cmyk/Pandora.git
+git clone https://github.com/ryansctt1994-sudo/Pandora.git
 cd Pandora
-
-# No external dependencies required - uses Python standard library
+python -m pip install "cryptography>=42"
+python examples/governed_file_change.py
 ```
 
-## Usage
+The experiment walks an agent through one protected file change:
 
-### Running Pandora AIOS
+1. The agent proposes the change.
+2. A human signs it.
+3. The executor writes the file.
+4. The file is read back.
+5. The decision is recorded in the ledger.
+
+It then tries to break every step: acting before approval, self-approval,
+forged signatures, replayed approvals, swapped content, escaping the protected
+folder, tampering with the ledger, and replaying an approval after a restart.
+
+```
+1. Agent proposes a protected file modification
+  [PASS] proposal waits for human review -- review_pending
+  [PASS] agent cannot act before approval -- refused: expected state approved, decision is review_pending
+3. Human reviewer signs; the executor performs only the approved change
+  [PASS] file contains exactly the approved bytes
+  [PASS] effect confirmed by reading the file back
+  [PASS] executor refuses bytes other than the approved ones -- refused: content does not match the approved change
+...
+23/23 checks passed
+```
+
+It exits non-zero if any check fails, so anyone can reproduce the result.
+
+## How it works
+
+```
+  agent ──proposes──▶ ActionRequest (action, scope, content SHA-256, policy)
+                           │
+                  ethical assessment (advisory scoring, fail-closed on bad input)
+                           │
+                    REVIEW_PENDING ──notify──▶ human reviewer
+                           │                        │ signs with an Ed25519 key
+                           │◀──── signed approval ──┘ (python -m governed.reviewer)
+                           ▼
+              AuthorizationGate checks the signature, request digest,
+              policy version, single-use nonce and expiry
+                           │
+                  single-use, expiring permit
+                           ▼
+         ProtectedFileExecutor: writes only the approved bytes,
+         only inside one root, without following symlinks
+                           │
+              read back ▶ confirmed effect ▶ hash-chained evidence ledger
+```
+
+Properties the tests and checks demonstrate:
+
+- **Approvals are signed.** The agent holds no reviewer key, and the gate
+  holds only public keys, so neither can forge an approval.
+- **Approvals are bound to one request.** Changing the action, its scope, the
+  content or the policy version needs a new approval.
+- **Approvals and permits are single-use.** This holds across restarts when
+  the gate persists its state.
+- **It fails closed.** Malformed input, an expired or revoked approval, or a
+  violated constraint stops the action. A crash mid-action leaves it marked
+  failed, never re-run.
+
+## What's in the repository
+
+| Area | What it is | Status |
+|---|---|---|
+| `ethics/authorization.py`, `governed/`, `self_learning_agent.py` | Authorization gate, signed reviewer statements, scoped file executor, evidence ledger, and an agent that acts only through them | **Working core.** Unit tests, a bounded model check and a mutation campaign. |
+| `governed/reviewer.py` | Reviewer command-line tool: keys, `show`, `sign`, `verify` | Working |
+| `ethics/formal_constraints.py` | Ethical scoring of proposed actions | Advisory, with validated inputs |
+| `pandora_aios/` (`main.py`) | A toy operating system: processes, memory and files in memory, with a shell | Educational simulation |
+| `rust_modules/ouroboros_sync` | A Rust hash-chain ledger with a stability rule, used from Python | Working; single process, not distributed consensus |
+| `quantum_*`, `quantum_profiles/` | Quantum-processor simulations on numpy | Classical simulation for experiments. Gates and measurement currently use separate state models ([design review](docs/design/quantum-state-semantics.md)). |
+| `geometric_learning/`, `benchmarks/` | Numerical optimizers and attention masks | Working, with tests |
+| `security/` | Firewall and antivirus prototypes | **Disabled.** They changed host firewalls unsafely. |
+| `startup/`, launchers | Boot chain and menus | The boot chain works; the orchestrator is a stub |
+| `docs/` | The original vision, research notes and earlier summaries | Background reading |
+
+## Install and test
+
+Python 3.10 or newer. The core uses only the standard library. The gate needs
+`cryptography`, and some simulations need `numpy`.
 
 ```bash
-python main.py
+python -m pip install "numpy>=1.24,<3" "scikit-learn>=1.3,<2" "pytest>=8,<9" "cryptography>=42"
+PANDORA_REQUIRE_NATIVE=1 python -m pytest -q
 ```
 
-### Available Shell Commands
+The suite has over 350 tests. CI runs it on Python 3.11, 3.12 and 3.13, and
+also checks the committed Rust module. To rebuild that module from source,
+run `bash build_ouroboros_sync.sh` (needs a Rust toolchain).
 
-**Process Management:**
-- `ps` - List all processes
-- `create <name> [memory] [ai]` - Create a new process
-- `kill <pid>` - Kill a process by PID
-
-**System Monitoring:**
-- `mem` - Show memory information with AI prediction
-- `health` - Show AI-powered system health analysis
-
-**AI Engine:**
-- `ai status` - Check AI engine status
-- `ai stats` - View AI engine statistics
-- `ai enable` - Enable AI engine
-- `ai disable` - Disable AI engine
-
-**File System:**
-- `ls` - List files
-- `touch <file>` - Create a new file
-- `cat <file>` - Display file content
-- `echo <text> > <file>` - Write text to file
-- `rm <file>` - Remove a file
-
-**General:**
-- `help` - Show all available commands
-- `exit` or `shutdown` - Exit the shell
-
-## Example Session
+## The toy OS shell
 
 ```
-pandora> ps
-PID        Name                 State        Memory     AI   
------------------------------------------------------------------
-a1b2c3d4   init                 ready        5           
-e5f6g7h8   ai-daemon            ready        20         ✓
-
+$ python main.py
 pandora> create myprocess 30 ai
-Process created: i9j0k1l2 (myprocess)
-
+Process created: e6d4b59b (myprocess)
 pandora> mem
 Memory Information:
   Total:  1024MB
   Used:   55MB
   Free:   969MB
   Usage:  5.4%
-  
-  AI Predicted Usage: 55MB
-
-pandora> health
-System Health Analysis:
-  Status: HEALTHY
-  Score:  100/100
-
-pandora> touch data.txt
-
-pandora> echo Hello from Pandora AIOS > data.txt
-Written to data.txt
-
-pandora> cat data.txt
-Hello from Pandora AIOS
-
-pandora> ls
-Name                           Size       Modified
-------------------------------------------------------------
-data.txt                       24         2025-11-14 04:12
 ```
 
-## Architecture
+The shell's commands are `ps`, `create`, `kill`, `mem`, `health`, `ai`, `ls`,
+`touch`, `cat`, `echo … > file`, `rm` and `exit`. Type `help` for the full
+list.
 
-```
-┌─────────────────────────────────────────┐
-│              Shell (CLI)                │
-│    User interaction & commands          │
-└─────────────────────────────────────────┘
-                    │
-        ┌───────────┼───────────┐
-        │           │           │
-┌───────▼──────┐ ┌──▼───────┐ ┌▼────────────┐
-│   Kernel     │ │AI Engine │ │ File System │
-│ - Processes  │ │- Analysis│ │- Files      │
-│ - Memory     │ │- Predict │ │- Storage    │
-│ - Scheduler  │ │- Optimize│ │             │
-└──────────────┘ └──────────┘ └─────────────┘
-```
+## Project status
 
-## Running Tests
+Pandora is an early research prototype. **Nothing in it is approved for
+production use.** The evidence is reproducible but self-generated: no one
+else has reproduced it yet, and nothing is formally proven.
 
-```bash
-# Run all tests
-python -m unittest discover tests
+Next steps (see [`assurance/ROADMAP.md`](assurance/ROADMAP.md)):
 
-# Run specific test module
-python -m unittest tests.test_kernel
-python -m unittest tests.test_ai_engine
-python -m unittest tests.test_filesystem
-```
+- **Isolate the executor.** Run it as its own OS user that can only write the
+  protected folder.
+- **Build a real orchestrator.** Replace the stub with a loop that runs one
+  governed agent.
+- **Get independent reproduction.** Someone else runs the experiment and the
+  test suite.
 
-## Development
+The audit trail is in [`assurance/`](assurance/README.md): every finding,
+every invariant and the evidence for each.
 
-### Project Structure
+## Documentation
 
-```
-Pandora/
-├── pandora_aios/
-│   ├── __init__.py       # Package initialization
-│   ├── kernel.py         # Core kernel functionality
-│   ├── ai_engine.py      # AI intelligence module
-│   ├── filesystem.py     # Virtual file system
-│   └── shell.py          # Command-line interface
-├── tests/
-│   ├── test_kernel.py
-│   ├── test_ai_engine.py
-│   └── test_filesystem.py
-├── main.py               # Entry point
-├── setup.py              # Package setup
-├── requirements.txt      # Dependencies
-└── README.md            # Documentation
-```
-
-## AI Capabilities
-
-The AI Engine provides several intelligent features:
-
-1. **Process Priority Optimization** - Automatically adjusts process priorities based on AI assistance flags and system state
-
-2. **Memory Usage Prediction** - Predicts future memory requirements based on current usage patterns and process count
-
-3. **System Health Analysis** - Continuously monitors system health and provides:
-   - Health scores (0-100)
-   - Issue identification
-   - Actionable recommendations
-
-4. **Adaptive Recommendations** - Suggests actions based on system state:
-   - Memory management advice
-   - Process optimization tips
-   - Resource allocation suggestions
-
-## Technical Details
-
-- **Language**: Python 3.7+
-- **Dependencies**: None (uses Python standard library only)
-- **Architecture**: Modular, object-oriented design
-- **Testing**: Unit tests with unittest framework
-- **License**: MIT
-
-## Future Enhancements
-
-Potential improvements for future versions:
-
-- [ ] Advanced scheduling algorithms (Round-robin, Priority-based)
-- [ ] Persistent file system with actual disk storage
-- [ ] Network stack simulation
-- [ ] Machine learning integration for better predictions
-- [ ] Multi-threading support
-- [ ] Inter-process communication (IPC)
-- [ ] Device driver abstraction
-- [ ] GUI interface
-
-## Contributing
-
-Contributions are welcome! This is an educational project designed to help understand OS concepts and AI integration.
+- [`assurance/ROADMAP.md`](assurance/ROADMAP.md): phases, acceptance gates and status
+- [`assurance/REVIEWER_KEYS.md`](assurance/REVIEWER_KEYS.md): how reviewer keys are created, used, rotated and revoked
+- [`assurance/IMPLEMENTED_ARCHITECTURE.md`](assurance/IMPLEMENTED_ARCHITECTURE.md): what the code actually does
+- [`docs/`](docs/README.md): the original vision, guides and research notes
+- [`SECURITY.md`](SECURITY.md): reporting issues; components that are disabled
+- [`CHANGELOG.md`](CHANGELOG.md)
 
 ## License
 
-MIT License - See LICENSE file for details
-
-## Acknowledgments
-
-Created as a demonstration of AI-powered operating system concepts, combining traditional OS design with modern artificial intelligence capabilities.
-
----
-
-# AIOS Pandora (Cubic USB/Live Boot Ready)
-
-## Overview
-
-Pandora AIOS is an AI Operating System built with stoic philosophy at its core. It provides intelligent system management, security monitoring, and adaptive resource optimization.
-
-## Features
-
-- **Intelligent System Monitoring**: Real-time CPU, memory, and disk monitoring
-- **Stoic AI Adviser**: Context-aware wisdom and guidance
-- **Quantum Virtual Processor**: Simulated quantum computing capabilities
-- **Calm Cache Optimizer**: LRU cache with expiration for smooth performance
-- **Security Framework**: Experimental security modules; not independently validated as protective controls
-- **Assimilation Portal**: Web-based interface for device integration
-- **GUI Control Panel**: Desktop application for system management
-
-## Quick Start
-
-### Installation
-
-1. **Install Dependencies**
-   ```bash
-   pip install -r requirements.txt
-   ```
-
-2. **Configure System**
-   ```bash
-   # Edit pandora_config.py to customize settings
-   python3 pandora_config.py  # Validate configuration
-   ```
-
-3. **Run Individual Components**
-   ```bash
-   # Launch GUI
-   python3 pandora_gui.py
-   
-   # Start Assimilation Portal
-   python3 assimilate.py
-   
-   # Monitor System Health
-   python3 system_monitoring.py
-   ```
-
-## Setup for USB/Live Boot
-
-1. **Integrate into ISO**  
-   Use [Cubic](https://launchpad.net/cubic) to open your base Ubuntu ISO.  
-   Copy the `aios-pandora-usb/` folder to `/` of your live ISO environment during Cubic setup.
-
-2. **Set Permissions**  
-   Run `chmod +x /aios-pandora-usb/*.sh /aios-pandora-usb/startup/*.py`.
-
-3. **Autostart**  
-   Copy `aios-autostart.desktop` to `/etc/skel/.config/autostart/` during Cubic.
-
-4. **(Optional) Headless/Daemon Mode**  
-   Copy the sample systemd unit into `/etc/systemd/system/`, then  
-   `systemctl enable pandora-aios` in Cubic.
-
-5. **Burn ISO to USB & Boot!**  
-   Use Etcher or Rufus to create your bootable USB from the finished ISO.
-
-## On Boot
-
-- There is no verified guarantee that antivirus or firewall protection starts on boot.
-- Do not rely on the experimental launcher or orchestrator as a host-security boundary.
-
-## Components
-
-### Core Modules
-
-- **SubroutineAI**: Environment detection and optimization recommendations
-- **CalmCacheOptimizer**: Intelligent caching with LRU and expiration
-- **QuantumVirtualProcessor**: Quantum gate simulation (H, X, Z, T gates)
-- **SystemMonitoring**: Health checks and resource monitoring
-- **StoicAdviser**: Context-aware philosophical guidance
-
-### Security
-
-- **AntiviralFirewall**: Disabled/unverified; no UFW changes or automatic quarantine
-- **FluidFirewall**: Disabled/unverified; no iptables chain or default-policy changes
-- **QuantumMirrorFirewall**: Disabled/unverified; no host firewall changes permitted
-
-### Utilities
-
-- **Assimilation Portal**: Web interface for device pairing (Flask-based)
-- **GUI Control Panel**: Tkinter-based desktop control
-- **Health Monitor**: Startup health verification
-- **Safe Mode**: Fallback mode for system errors
-
-## Configuration
-
-All settings are centralized in `pandora_config.py`:
-
-- Cache size and expiration
-- Monitoring thresholds
-- Security settings
-- Port configuration
-- AI model parameters
-- Ethics framework settings
-
-## Ethics Framework
-
-Pandora AIOS includes a comprehensive ethics framework based on:
-- Transparency and openness
-- User privacy and consent
-- Harm prevention
-- Stoic virtues (wisdom, courage, justice, temperance)
-
-See `ETHICS.md` and `ethics/` directory for full details.
-
-## Hardware Requirements
-
-- **Minimum**: 2GB RAM, 1 CPU core
-- **Recommended**: 4GB+ RAM, 2+ CPU cores
-- **Optional**: NVIDIA GPU for advanced AI features
-
-## Philosophy
-
-Pandora AIOS embodies stoic principles:
-- **Accept what you cannot control**: Graceful degradation under constraints
-- **Optimize what you can**: Intelligent resource management
-- **Calm under pressure**: No panic, only rational responses
-- **Virtue in action**: Ethical operation at all times
-
-## Support
-
-For issues and questions, refer to the ethics documentation or examine the code - all modules are designed to be self-documenting and transparent.
-
-## License
-
-Open source - designed for accessibility and community improvement.
+MIT. See [LICENSE](LICENSE).

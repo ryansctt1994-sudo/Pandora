@@ -161,7 +161,7 @@ def main():
         print("All Demos Complete! ✓")
         print("=" * 70)
         print("\nFor more information, see:")
-        print("  - RESET_SESSION_FEATURE.md - Full documentation")
+        print("  - docs/RESET_SESSION_FEATURE.md - Full documentation")
         print("  - test_reset_session.py - Test suite")
         print("  - pandora_chatbot.py - Implementation")
         print("  - pandora_gui.py - GUI implementation")

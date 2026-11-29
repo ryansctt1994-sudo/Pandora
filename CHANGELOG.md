@@ -114,6 +114,25 @@ All notable changes. Finding IDs (`PAN-*`) refer to
   stop the gate from starting.
 - **The experiment adds a restart step:** 23 checks.
 
+### Integrated open fixes (PR #12)
+
+- **#11, executor race fixed** (PAN-039): a path swapped to a symlink after
+  validation could redirect a write out of the protected root. Operations
+  now happen relative to directories opened without following symlinks.
+- **#4, quantum simulator input validation:** zero or non-finite states and
+  negative qubit indices are rejected.
+- **#5, firewall prototypes and AV autostart disabled** (PAN-029): they
+  changed host firewalls unsafely.
+
+### Repository presentation
+
+- **README rewritten** around governed execution, with an honest status
+  table and a one-command demo.
+- **`SECURITY.md` added.**
+- **Documents moved:** 21 loose documents, transcripts and notes are now in
+  `docs/` with an index (`git mv`, so history is kept). The root went from
+  115 entries to 89.
+
 ### Still open
 
 - **HD-4:** the WSL terminal has no TLS.
