@@ -112,6 +112,8 @@ class TestDefaultsAndSecrets(unittest.TestCase):
 class TestServerProtocol(unittest.TestCase):
     def setUp(self):
         self.terminal = make_terminal(self, host="127.0.0.1", port=0)
+        # Server threads log after a test's print patch ends; keep them quiet.
+        self.terminal.log = lambda *args, **kwargs: None
         with mock.patch("builtins.print", _quiet):
             self.assertTrue(self.terminal.start_server())
         self.addCleanup(self._stop)

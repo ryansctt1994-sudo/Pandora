@@ -3,7 +3,7 @@ AI Engine - AI-powered system intelligence
 Provides AI-assisted decision making and optimization
 """
 
-import random
+import math
 from typing import Dict, List, Optional
 from enum import Enum
 
@@ -79,6 +79,15 @@ class AIEngine:
             
         health_score = 100
         issues = []
+
+        total = memory_info.get("total", 0)
+        # A NaN total would make every threshold comparison false and report
+        # "healthy"; anything but a positive finite number is critical.
+        if (not isinstance(total, (int, float)) or isinstance(total, bool)
+                or not math.isfinite(total) or total <= 0):
+            return {"status": "critical", "score": 0,
+                    "issues": [f"Invalid memory total {total!r}"],
+                    "recommendations": ["Check the kernel's memory configuration"]}
         
         # Memory health check
         memory_usage_pct = (memory_info["used"] / memory_info["total"]) * 100

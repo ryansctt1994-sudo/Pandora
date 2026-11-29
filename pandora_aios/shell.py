@@ -3,8 +3,6 @@ Shell - Interactive command-line interface
 Provides user interaction with the AI OS
 """
 
-import sys
-from typing import Optional
 from .kernel import Kernel
 from .ai_engine import AIEngine
 from .filesystem import FileSystem
@@ -136,7 +134,7 @@ class Shell:
     def cmd_memory(self, args):
         """Show memory information"""
         mem_info = self.kernel.get_memory_info()
-        print(f"\nMemory Information:")
+        print("\nMemory Information:")
         print(f"  Total:  {mem_info['total']}MB")
         print(f"  Used:   {mem_info['used']}MB")
         print(f"  Free:   {mem_info['free']}MB")
@@ -154,17 +152,17 @@ class Shell:
         mem_info = self.kernel.get_memory_info()
         health = self.ai_engine.analyze_system_health(processes, mem_info)
         
-        print(f"\nSystem Health Analysis:")
+        print("\nSystem Health Analysis:")
         print(f"  Status: {health['status'].upper()}")
         print(f"  Score:  {health['score']}/100")
         
         if health['issues']:
-            print(f"\n  Issues:")
+            print("\n  Issues:")
             for issue in health['issues']:
                 print(f"    - {issue}")
                 
         if health['recommendations']:
-            print(f"\n  Recommendations:")
+            print("\n  Recommendations:")
             for rec in health['recommendations']:
                 print(f"    - {rec}")
         print()
@@ -182,7 +180,7 @@ class Shell:
             print(f"AI Engine: {status}")
         elif subcmd == "stats":
             stats = self.ai_engine.get_stats()
-            print(f"\nAI Engine Statistics:")
+            print("\nAI Engine Statistics:")
             print(f"  Enabled:         {stats['enabled']}")
             print(f"  Learning Mode:   {stats['learning_mode']}")
             print(f"  Tasks Processed: {stats['tasks_processed']}")

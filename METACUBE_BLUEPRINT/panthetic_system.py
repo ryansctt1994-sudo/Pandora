@@ -23,10 +23,8 @@ from abc import ABC, abstractmethod
 
 
 # Configure logging
-logging.basicConfig(
-    level=logging.INFO,
-    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
-)
+# Logging is configured when this file runs as a script, not on import,
+# so importing it does not reconfigure the host application's logging.
 logger = logging.getLogger(__name__)
 
 
@@ -882,4 +880,8 @@ def main():
 
 
 if __name__ == "__main__":
+    logging.basicConfig(
+        level=logging.INFO,
+        format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
+    )
     main()

@@ -24,7 +24,8 @@ from typing import Dict, List, Optional, Any
 from dataclasses import dataclass, field
 
 # Setup logging
-logging.basicConfig(level=logging.INFO)
+# Logging is configured when this file runs as a script, not on import,
+# so importing it does not reconfigure the host application's logging.
 logger = logging.getLogger(__name__)
 
 # Try to import HTTP client for internet access
@@ -434,4 +435,5 @@ def main():
 
 
 if __name__ == "__main__":
+    logging.basicConfig(level=logging.INFO)
     main()
