@@ -49,4 +49,7 @@ jobs:
         run: python -m pip install "numpy>=1.24,<3" "scikit-learn>=1.3,<2" "pytest>=8,<9"
 
       - name: Run tests
+        # The native module was just built, so its tests must run, not skip.
+        env:
+          PANDORA_REQUIRE_NATIVE: "1"
         run: python -m pytest -q -rs
