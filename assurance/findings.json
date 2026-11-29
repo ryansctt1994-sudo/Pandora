@@ -192,9 +192,9 @@
    "remediation": "Candidate gate now requires Ed25519-signed reviewer statements (b560ddc) and mediates every outward action of the self-learning agent (37eafa2). Still not operationally ratified: reviewers, keys and policy come from whoever constructs the gate, and operator tools (wsl_access_terminal, installers) are not routed through it.",
    "human_decision": "HD-1",
    "ci": {
-    "run": "https://github.com/ryansctt1994-sudo/Pandora/actions/runs/46254952007",
-    "head_sha": "180cf504e6e89c56c0b72bc50409f2fd51ff7399",
-    "result": "python 3.11, 3.12, 3.13 success; 257 passed, 0 skipped (3.13 job)"
+    "run": "https://github.com/ryansctt1994-sudo/Pandora/actions/runs/46283768060",
+    "head_sha": "406b7c2125b7c9b50d1e75175c8599df747b944c",
+    "result": "python 3.11, 3.12, 3.13 success, including the step that tests the committed ouroboros_sync.so"
    }
   },
   {
@@ -221,8 +221,13 @@
    "title": "Self-learning agent is a non-functional fragment with a self-exempting check",
    "evidence": "no __init__: every method raises AttributeError; is_external_effect=False skips the check; two identical copies; nothing imports either",
    "fix_commit": "37eafa2",
-   "status": "fixed",
-   "remediation": "agent rewritten to run and to propose outward actions through the gate; self-exemption flag removed; duplicate copy deleted"
+   "status": "ci_verified",
+   "remediation": "agent rewritten to run and to propose outward actions through the gate; self-exemption flag removed; duplicate copy deleted",
+   "ci": {
+    "run": "https://github.com/ryansctt1994-sudo/Pandora/actions/runs/46283768060",
+    "head_sha": "406b7c2125b7c9b50d1e75175c8599df747b944c",
+    "result": "python 3.11, 3.12, 3.13 success, including the step that tests the committed ouroboros_sync.so"
+   }
   },
   {
    "id": "PAN-014",
@@ -280,9 +285,14 @@
    "evidence": "AethelBlock(0, 1.5, '5x', ...) and AethelBlock(0, 1.55, 'x', ...) hash identically; changing timestamp and data that way leaves verify_hash() True",
    "root_cause": "fields concatenated with no delimiter or length prefix",
    "invariant": "INV-SYNC-4",
-   "status": "fixed",
+   "status": "ci_verified",
    "fix_commit": "650533e",
-   "remediation": "version 2 hash: domain tag, fixed-width numbers, length-prefixed strings; cross-checked against an independent Python implementation"
+   "remediation": "version 2 hash: domain tag, fixed-width numbers, length-prefixed strings; cross-checked against an independent Python implementation",
+   "ci": {
+    "run": "https://github.com/ryansctt1994-sudo/Pandora/actions/runs/46283768060",
+    "head_sha": "406b7c2125b7c9b50d1e75175c8599df747b944c",
+    "result": "python 3.11, 3.12, 3.13 success, including the step that tests the committed ouroboros_sync.so"
+   }
   },
   {
    "id": "PAN-018",
@@ -305,17 +315,27 @@
    "component": "ouroboros_sync.so",
    "title": "The committed native binary is stale, vulnerable and not reproducible",
    "evidence": "built with rustc 1.93.0 and pyo3 0.20.3; fails the 4 native regression tests; a fresh build is not bit-identical; no recipe reproduces it",
-   "status": "fixed",
+   "status": "ci_verified",
    "fix_commit": "5c81513",
-   "remediation": "rebuilt as an abi3 (Python 3.10+) binary from tracked source and Cargo.lock; provenance in assurance/native_binary_provenance.json; CI tests the committed binary before rebuilding"
+   "remediation": "rebuilt as an abi3 (Python 3.10+) binary from tracked source and Cargo.lock; provenance in assurance/native_binary_provenance.json; CI tests the committed binary before rebuilding",
+   "ci": {
+    "run": "https://github.com/ryansctt1994-sudo/Pandora/actions/runs/46283768060",
+    "head_sha": "406b7c2125b7c9b50d1e75175c8599df747b944c",
+    "result": "python 3.11, 3.12, 3.13 success, including the step that tests the committed ouroboros_sync.so"
+   }
   },
   {
    "id": "PAN-020",
    "severity": "P3",
    "component": ".gitignore",
    "title": "Cargo.lock is ignored, so native dependency resolution is not pinned",
-   "status": "fixed",
-   "fix_commit": "5c81513"
+   "status": "ci_verified",
+   "fix_commit": "5c81513",
+   "ci": {
+    "run": "https://github.com/ryansctt1994-sudo/Pandora/actions/runs/46283768060",
+    "head_sha": "406b7c2125b7c9b50d1e75175c8599df747b944c",
+    "result": "python 3.11, 3.12, 3.13 success, including the step that tests the committed ouroboros_sync.so"
+   }
   },
   {
    "id": "PAN-021",
@@ -463,8 +483,13 @@
    "component": "launch.sh",
    "title": "Every boot starts the AV installer and the iptables firewall in the background",
    "evidence": "launch.sh runs security/launch_av_on_boot.sh (installs a root service with a placeholder path and Restart=always) and security/fluid_firewall.py; PR #5 disables those scripts but does not change launch.sh",
-   "status": "fixed",
-   "fix_commit": "e953b39"
+   "status": "ci_verified",
+   "fix_commit": "e953b39",
+   "ci": {
+    "run": "https://github.com/ryansctt1994-sudo/Pandora/actions/runs/46283768060",
+    "head_sha": "406b7c2125b7c9b50d1e75175c8599df747b944c",
+    "result": "python 3.11, 3.12, 3.13 success, including the step that tests the committed ouroboros_sync.so"
+   }
   },
   {
    "id": "PAN-032",
@@ -480,8 +505,13 @@
    "component": "setup.py",
    "title": "Packaging is broken and points at another repository",
    "evidence": "find_packages() returns benchmarks, geometric_learning, pandora_aios, quantum_profiles; main.py and ethics/ are not packaged, so console script pandora=main:main fails after install; url is github.com/janschulzik-cmyk/Pandora",
-   "status": "fixed",
-   "fix_commit": "406b7c2"
+   "status": "ci_verified",
+   "fix_commit": "406b7c2",
+   "ci": {
+    "run": "https://github.com/ryansctt1994-sudo/Pandora/actions/runs/46283768060",
+    "head_sha": "406b7c2125b7c9b50d1e75175c8599df747b944c",
+    "result": "python 3.11, 3.12, 3.13 success, including the step that tests the committed ouroboros_sync.so"
+   }
   },
   {
    "id": "PAN-034",
@@ -489,8 +519,13 @@
    "component": "internet_consciousness_stream.py, xai_api_integration.py, METACUBE_BLUEPRINT/panthetic_system.py",
    "title": "Library modules configure global logging and print at import time",
    "evidence": "assurance/component_inventory.json import_time_side_effects",
-   "status": "fixed",
-   "fix_commit": "406b7c2"
+   "status": "ci_verified",
+   "fix_commit": "406b7c2",
+   "ci": {
+    "run": "https://github.com/ryansctt1994-sudo/Pandora/actions/runs/46283768060",
+    "head_sha": "406b7c2125b7c9b50d1e75175c8599df747b944c",
+    "result": "python 3.11, 3.12, 3.13 success, including the step that tests the committed ouroboros_sync.so"
+   }
   },
   {
    "id": "PAN-035",
@@ -498,16 +533,26 @@
    "component": "pandora_aios/ai_engine.py",
    "title": "analyze_system_health divided by memory_info['total'] unguarded and called NaN healthy",
    "evidence": "zero total raised ZeroDivisionError; a NaN total reported 'healthy' (every comparison false)",
-   "status": "fixed",
-   "fix_commit": "406b7c2"
+   "status": "ci_verified",
+   "fix_commit": "406b7c2",
+   "ci": {
+    "run": "https://github.com/ryansctt1994-sudo/Pandora/actions/runs/46283768060",
+    "head_sha": "406b7c2125b7c9b50d1e75175c8599df747b944c",
+    "result": "python 3.11, 3.12, 3.13 success, including the step that tests the committed ouroboros_sync.so"
+   }
   },
   {
    "id": "PAN-036",
    "severity": "P3",
    "component": "pandora_aios/shell.py",
    "title": "Unused imports and placeholder-less f-strings (pyflakes)",
-   "status": "fixed",
-   "fix_commit": "406b7c2"
+   "status": "ci_verified",
+   "fix_commit": "406b7c2",
+   "ci": {
+    "run": "https://github.com/ryansctt1994-sudo/Pandora/actions/runs/46283768060",
+    "head_sha": "406b7c2125b7c9b50d1e75175c8599df747b944c",
+    "result": "python 3.11, 3.12, 3.13 success, including the step that tests the committed ouroboros_sync.so"
+   }
   },
   {
    "id": "PAN-037",
@@ -527,8 +572,13 @@
    "root_cause": "no authentication of reviewer actions",
    "invariant": "INV-AUTH-IDENTITY",
    "fix_commit": "b560ddc",
-   "status": "fixed",
-   "remediation": "Ed25519-signed ReviewerStatement for approve, reject and revoke; the gate holds only public keys"
+   "status": "ci_verified",
+   "remediation": "Ed25519-signed ReviewerStatement for approve, reject and revoke; the gate holds only public keys",
+   "ci": {
+    "run": "https://github.com/ryansctt1994-sudo/Pandora/actions/runs/46283768060",
+    "head_sha": "406b7c2125b7c9b50d1e75175c8599df747b944c",
+    "result": "python 3.11, 3.12, 3.13 success, including the step that tests the committed ouroboros_sync.so"
+   }
   }
  ],
  "human_decisions": [
