@@ -130,6 +130,102 @@ class TestKernelMemoryAccounting(unittest.TestCase):
             self.assertAccountingConsistent()
 
 
+class TestKernelConcurrencyAndIdentity(unittest.TestCase):
+    """Accounting must hold under PID collisions and concurrent callers."""
+
+    def setUp(self):
+        self.kernel = _quiet_kernel()
+
+    def test_pid_collision_does_not_overwrite_live_process(self):
+        """Regression: a repeated PID overwrote a process and leaked its memory."""
+        import uuid
+        from unittest import mock
+        import pandora_aios.kernel as kernel_module
+
+        repeated = uuid.UUID(int=0x1234)
+        fresh = uuid.UUID(int=0x5678 << 96)
+        sequence = iter([repeated, repeated, fresh])
+        with mock.patch.object(kernel_module.uuid, "uuid4", side_effect=lambda: next(sequence)):
+            first = self.kernel.create_process("a", memory=100)
+            second = self.kernel.create_process("b", memory=100)
+        self.assertNotEqual(first.pid, second.pid)
+        self.assertEqual(len(self.kernel.processes), 2)
+        self.assertTrue(self.kernel.kill_process(first.pid))
+        self.assertTrue(self.kernel.kill_process(second.pid))
+        self.assertEqual(self.kernel.memory_used, 0, "all memory must be reclaimable")
+
+    def test_capacity_check_and_allocation_are_atomic(self):
+        """Regression: with the check-then-act window widened, 8 x 200MB
+        allocations all succeeded on a 1024MB kernel (memory_used=1600)."""
+        import threading
+        from unittest import mock
+        import pandora_aios.kernel as kernel_module
+
+        original = kernel_module.Process
+        barrier = threading.Barrier(8)
+
+        class SlowProcess(original):
+            def __post_init__(self):
+                # Hold the window open so other threads can try to interleave.
+                try:
+                    barrier.wait(timeout=0.05)
+                except threading.BrokenBarrierError:
+                    pass
+                super().__post_init__()
+
+        results = []
+
+        def allocate():
+            try:
+                self.kernel.create_process("p", memory=200)
+                results.append(True)
+            except MemoryError:
+                results.append(False)
+
+        with mock.patch.object(kernel_module, "Process", SlowProcess):
+            threads = [threading.Thread(target=allocate) for _ in range(8)]
+            for thread in threads:
+                thread.start()
+            for thread in threads:
+                thread.join()
+
+        self.assertEqual(results.count(True), 5)  # floor(1024 / 200)
+        self.assertEqual(self.kernel.memory_used, 1000)
+
+    def test_concurrent_create_kill_stress_preserves_invariant(self):
+        """Uninstrumented stress: 16 threads, seeded, 400 ops each."""
+        import threading
+
+        errors = []
+
+        def worker(seed):
+            rng = random.Random(seed)
+            mine = []
+            for _ in range(400):
+                if mine and rng.random() < 0.5:
+                    if not self.kernel.kill_process(mine.pop(rng.randrange(len(mine)))):
+                        errors.append("kill of own live process failed")
+                else:
+                    try:
+                        mine.append(self.kernel.create_process("s", memory=rng.randint(1, 120)).pid)
+                    except MemoryError:
+                        pass
+                used = self.kernel.get_memory_info()["used"]
+                if not 0 <= used <= self.kernel.memory_total:
+                    errors.append(f"memory_used out of range: {used}")
+
+        threads = [threading.Thread(target=worker, args=(seed,)) for seed in range(16)]
+        for thread in threads:
+            thread.start()
+        for thread in threads:
+            thread.join()
+
+        self.assertEqual(errors, [])
+        live = self.kernel.list_processes()
+        self.assertEqual(self.kernel.memory_used, sum(p.memory for p in live))
+        self.assertEqual(len({p.pid for p in live}), len(live))
+
+
 class TestShellAllocationInput(unittest.TestCase):
     """The shell must report rejected allocations instead of corrupting state."""
 
