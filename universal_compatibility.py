@@ -19,6 +19,7 @@ Philosophy: Universal accessibility, graceful degradation, progressive enhanceme
 """
 
 import os
+import re
 import sys
 import platform
 import subprocess
@@ -263,8 +264,17 @@ class CompatibilityLayer:
         except Exception as e:
             return -1, "", str(e)
     
+    # A package name, optionally with a version specifier. Anything else is
+    # refused: the name was formatted into a shell string, and the system
+    # path runs it under sudo, so "x; rm -rf ~" would have run as root.
+    PACKAGE_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9._+-]*([<>=!~]=?[A-Za-z0-9.*+-]+)?")
+
     def install_dependency(self, package_name: str, package_type: str = "python") -> bool:
         """Install missing dependency with platform detection"""
+        # fullmatch, not match: "$" also matches before a trailing newline.
+        if not isinstance(package_name, str) or not self.PACKAGE_NAME.fullmatch(package_name):
+            print(f"[ERROR] Refusing to install invalid package name {package_name!r}")
+            return False
         if package_type == "python":
             return self._install_python_package(package_name)
         elif package_type == "system":
@@ -274,13 +284,14 @@ class CompatibilityLayer:
     def _install_python_package(self, package: str) -> bool:
         """Install Python package using appropriate method"""
         # Try pip
-        pip_commands = ['pip3', 'pip', 'python3 -m pip', 'python -m pip']
+        pip_commands = [['pip3'], ['pip'], ['python3', '-m', 'pip'], ['python', '-m', 'pip']]
         
         for pip_cmd in pip_commands:
             try:
+                # Argument list, no shell: the package name is never parsed
+                # as shell syntax.
                 result = subprocess.run(
-                    f"{pip_cmd} install {package}",
-                    shell=True,
+                    pip_cmd + ['install', package],
                     capture_output=True,
                     timeout=300
                 )
@@ -296,18 +307,18 @@ class CompatibilityLayer:
     def _install_system_package(self, package: str) -> bool:
         """Install system package using appropriate package manager"""
         package_managers = [
-            ('apt-get', f'sudo apt-get install -y {package}'),
-            ('yum', f'sudo yum install -y {package}'),
-            ('dnf', f'sudo dnf install -y {package}'),
-            ('pacman', f'sudo pacman -S --noconfirm {package}'),
-            ('brew', f'brew install {package}'),
-            ('choco', f'choco install {package} -y'),
+            ('apt-get', ['sudo', 'apt-get', 'install', '-y', package]),
+            ('yum', ['sudo', 'yum', 'install', '-y', package]),
+            ('dnf', ['sudo', 'dnf', 'install', '-y', package]),
+            ('pacman', ['sudo', 'pacman', '-S', '--noconfirm', package]),
+            ('brew', ['brew', 'install', package]),
+            ('choco', ['choco', 'install', package, '-y']),
         ]
         
         for pm, cmd in package_managers:
             if self._check_command(pm):
                 try:
-                    result = subprocess.run(cmd, shell=True, capture_output=True, timeout=300)
+                    result = subprocess.run(cmd, capture_output=True, timeout=300)
                     if result.returncode == 0:
                         print(f"[SUCCESS] Installed {package}")
                         return True

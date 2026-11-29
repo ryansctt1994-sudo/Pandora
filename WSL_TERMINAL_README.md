@@ -226,7 +226,7 @@ All responses include a `type` field indicating response type:
 ### Server Configuration
 
 Default settings:
-- Host: `0.0.0.0` (all interfaces)
+- Host: `127.0.0.1` (loopback only). Pass `--host 0.0.0.0` to accept connections from other machines; the connection is not encrypted, so only do this on a trusted network.
 - Port: `9000`
 - Authentication: Enabled
 - Log path: `/tmp/wsl_terminal_{session_id}.log`

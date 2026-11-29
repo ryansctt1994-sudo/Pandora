@@ -1,7 +1,25 @@
+"""
+STATUS: DISABLED. Automatic merge-and-push to main is refused.
+
+This script checked out main, merged feature/autoboost into it and ran
+`git push` whenever three log files existed and contained none of the
+words "critical", "fail", "panic" or "error". That lets a running system
+promote code to its own production branch with no human review: absence
+of four words in a log is not evidence a change is safe, and passing a
+health check is not authorization to merge. Merging to main belongs to a
+person reviewing a pull request.
+
+merge_to_production_branch() now refuses without running any git command.
+The health check is unchanged. Re-enabling an automatic merge path is a
+decision for a human, not something to restore by editing this file.
+"""
+
 import subprocess
 import time
 import os
 import sys
+
+STATUS = "DISABLED_REQUIRES_HUMAN_REVIEW"
 
 # Core: Only merge code/branches if all key Pandora systems are up and healthy after install/boot
 
@@ -24,6 +42,14 @@ def all_systems_healthy():
     return True
 
 def merge_to_production_branch(repo_path, merge_from='feature/autoboost', target='main'):
+    """Refuse. See the module docstring; no git command runs."""
+    print(f"[Pandora Merge] Refused: automatic merge of {merge_from!r} into {target!r} is disabled. "
+          "Open a pull request for human review instead.")
+    return False
+
+
+def _disabled_merge_to_production_branch(repo_path, merge_from='feature/autoboost', target='main'):
+    """The previous implementation, kept for reference. Not called."""
     repo_path = os.path.expanduser(repo_path)
     cmds = [
         f"cd {repo_path}",
@@ -47,7 +73,7 @@ def run_boot_merge():
             print("[Pandora Merge] Merge and push to production complete.")
             sys.exit(0)
         else:
-            print("[Pandora Merge] Git merge failed (manual check required).")
+            print("[Pandora Merge] No merge performed (manual review required).")
             sys.exit(2)
     else:
         print("[Pandora Merge] Health verification failed. Skipping upgrade merge for safety.")

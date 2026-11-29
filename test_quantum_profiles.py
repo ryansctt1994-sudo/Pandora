@@ -66,7 +66,7 @@ def test_ml_quantum_addon():
     print("✓ Diagnostic logging works")
     
     print("✓ All MLQuantumAddon tests passed!")
-    return True
+    return
 
 
 def check_quantum_profile(profile_class, profile_name):
@@ -175,11 +175,11 @@ def test_ml_with_sklearn():
         print("✓ On-the-fly training with sklearn works")
         
         print("✓ All scikit-learn integration tests passed!")
-        return True
+        return
         
     except ImportError:
         print("⚠ scikit-learn not installed, skipping sklearn integration tests")
-        return True
+        return
 
 
 def test_custom_model():
@@ -212,7 +212,7 @@ def test_custom_model():
     print(f"✓ Custom model was trained {model.train_count} times")
     
     print("✓ All custom model integration tests passed!")
-    return True
+    return
 
 
 def run_all_tests():

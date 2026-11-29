@@ -3,7 +3,6 @@ File System - Virtual file system interface
 Manages files and directories in the AI OS
 """
 
-import os
 import time
 from typing import Dict, List, Optional
 from dataclasses import dataclass, field
