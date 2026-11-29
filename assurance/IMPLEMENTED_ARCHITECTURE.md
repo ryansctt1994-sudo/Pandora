@@ -11,17 +11,19 @@ without executing repository code.
 small Rust extension and shell launchers. There is no running system that
 connects them. The pieces that work (the toy OS core, the quantum simulators,
 the Ouroboros chain, the geometric-learning benchmarks) work in isolation, and
-their tests pass. **No component enforces authorization before an action with
-external effect.**
+their tests pass. **Only one path is mediated by an authorization boundary:**
+the self-learning agent's outward actions go through the candidate
+`AuthorizationGate`, which requires a reviewer's signed approval. Operator
+tools (the WSL terminal, the installers) and everything else act without one.
 
 ## Entry points
 
 | Entry point | What it actually runs | Status |
 |---|---|---|
 | `etc/systemd/system/pandora-aios.service`, `aios-autostart.desktop` | `/aios-pandora-usb/launch.sh` (a fixed install path) | Operational as a boot hook. The systemd unit sets no `User=`, so it runs as root. |
-| `launch.sh` | `security/launch_av_on_boot.sh &`, `security/fluid_firewall.py &`, then `startup/health_monitor.py`, then `startup/pandora_launcher.py`, falling back to `startup/safe_mode.py` | Boot chain repaired in this PR (PAN-022, PAN-023). It still starts the two security scripts (PAN-031; PR #5 disables them). The orchestrator it reaches is a stub. |
+| `launch.sh` | `startup/health_monitor.py`, then `startup/pandora_launcher.py`, falling back to `startup/safe_mode.py` | Boot chain repaired in this PR (PAN-022, PAN-023). It no longer starts the security scripts (PAN-031). The orchestrator it reaches is a stub. |
 | `LAUNCH_PANDORA.sh` | `fabric_ai_core.py` (optional), then `pandora_boot_sequence.py` | Operational. Interactive. |
-| `main.py`, `setup.py` console script `pandora=main:main` | `pandora_aios` shell | `main.py` works. The console script is broken after install because `main.py` is not packaged (PAN-033). |
+| `main.py`, `setup.py` console script `pandora=main:main` | `pandora_aios` shell | Works from a checkout and after `pip install` (PAN-033 fixed; checked with a wheel in a clean virtualenv). |
 | `PandoraLauncher.py`, `Launch_AI.py`, `launch_ai_*.{sh,bat}`, `autoai_start.sh` | Menus over the quantum demos and tests, hardware detection, a Python REPL (`code.interact`) | Operational. Interactive. |
 | `wsl_access_terminal.py` | Token-authenticated remote shell over TCP | Operational. Hardened in this PR (PAN-024 to PAN-026), still unencrypted. |
 | `assimilate.py` | Flask chat portal on `0.0.0.0:5000` with canned replies | Stub (PAN-037). |
@@ -33,11 +35,11 @@ external effect.**
 |---|---|---|
 | `pandora_aios/` (kernel, shell, filesystem, AI engine) | Implemented and verified | An in-memory simulation of an OS: "processes" are dict entries and "memory" is a counter. Accounting invariants are enforced and tested (INV-MEM-*). The "AI engine" is threshold rules. |
 | `ethics/formal_constraints.py` | Implemented and verified, **advisory** | Keyword and arithmetic scoring with validated inputs (INV-ETH-*). Its output gates nothing: only tests import the enforcer. |
-| `ethics/authorization.py` | **Candidate, not wired in** | Fail-closed decision state machine. Unit tests, a bounded model check and a mutation campaign. Protects nothing until HD-1 is decided. |
+| `ethics/authorization.py` | **Candidate; mediates the agent** | Fail-closed decision state machine. Reviewer actions are Ed25519-signed statements, and the gate holds only public keys. Unit tests, a bounded model check and a mutation campaign. Not operationally ratified: reviewers, keys and policy come from whoever constructs it (HD-1). |
 | `ethics/core_principles.py` | Implemented, advisory only | A three-word substring blocklist (PAN-012). |
-| `self_learning_agent.py`, `aios_pandora/self_learning_agent.py` | Broken | Identical copies. No `__init__`, so every method raises (PAN-013). |
+| `self_learning_agent.py` | Implemented and verified | Learns internally. Proposes outward actions to the gate and acts only with a permit issued after signed human approval (INV-AGENT-1). Nothing in the repository constructs it yet. The duplicate copy is deleted. |
 | `quantum_virtual_processor.py`, `quantum_profiles/`, `quantum_overlay_profiles.py` | Implemented but insufficiently verified, **simulated** | numpy state-vector simulation; "quantum" randomness is a classical PRNG. Input validation is on draft PR #4, and design questions are on draft PR #3. Not reviewed in depth here. |
-| `rust_modules/ouroboros_sync` + `ouroboros_sync_wrapper.py`, `ouroboros_integration.py` | Implemented and verified (source); **committed binary stale** | A hash-chained block list with an "ergotropy" stability rule. Single process, no networking, no peers: it is not a distributed consensus protocol. The hash preimage is ambiguous (PAN-017). The committed `.so` predates the fixes (PAN-019). |
+| `rust_modules/ouroboros_sync` + `ouroboros_sync_wrapper.py`, `ouroboros_integration.py` | Implemented and verified | A hash-chained block list with an "ergotropy" stability rule. Single process, no networking, no peers: it is not a distributed consensus protocol. Version 2 hash (PAN-017 fixed). The committed abi3 `.so` is built from tracked source with recorded provenance, and CI tests it (PAN-019 fixed). |
 | `geometric_learning/`, `benchmarks/` | Implemented and verified | Numeric optimizers and masks with their own tests. |
 | `security/` | Experimental and unsafe on this branch; **disabled on PR #5** | Host firewall mutation and ClamAV wrappers (PAN-029). Imports a module that does not exist (`security.av_engine`). |
 | `startup/` | Partially implemented | Health check works. The orchestrator is a stub. Safe mode is a canned-response loop. |
@@ -53,11 +55,14 @@ external effect.**
 | Network to process | `wsl_access_terminal.py` (TCP 9000), `assimilate.py` (HTTP 5000) | Shared token, compared in constant time; loopback by default (terminal). Portal: none. |
 | Process to host OS | `security/*` (iptables, ufw, systemctl via sudo), `universal_compatibility.py` (pip, sudo package managers), terminal `execute` | None beyond the OS user. PR #5 disables the security scripts. |
 | Process to source repository | `automerge_script.py` (merge, push) | Disabled (PAN-027). |
-| Action to effect, in general | Anything | **None enforced.** The candidate gate exists only in isolation. |
+| Agent action to effect | `self_learning_agent.py` | Candidate gate: valid assessment, notification recorded, a reviewer's signed approval bound to the request, single-use permit. |
+| Action to effect, everything else | Operator tools, scripts | **None enforced.** |
 
-**Authority ownership.** No module owns an authority decision at runtime.
-The systemd unit runs the boot chain as root. Reviewers, policy versions and
-approval records exist only inside the unwired candidate gate.
+**Authority ownership.** Authority to act belongs to human reviewers.
+Reviewers hold Ed25519 private keys outside the process. The gate holds
+their public keys, fixed at construction, so code holding the gate can
+verify approvals but not create them. No running configuration yet names
+real reviewers. The systemd unit runs the boot chain as root.
 
 **State ownership.** Each component owns in-memory state, and nothing is
 persisted transactionally:
@@ -71,16 +76,14 @@ recovery or reconciliation exists.
 
 ## Duplication and disconnection
 
-- **`self_learning_agent.py` duplicated:** it exists in two identical copies.
 - **Three quantum processor families:** `quantum_virtual_processor.py`, the
   five `quantum_profiles/*_quantum_virtual_processor.py` files and
   `quantum_overlay_profiles.py`. Draft PR #3 discusses a single authoritative
   state.
 - **Two launcher families with overlapping menus:** `Launch_AI.py` and
   `PandoraLauncher.py`.
-- **40 Python files** are imported by nothing (inventory
-  `not_imported_by_anything`, including this PR's `assurance/` scripts). Most
-  are scripts meant to be run directly. The two agent copies are dead code:
-  they cannot run and nothing calls them.
+- **38 Python files** are imported by nothing (inventory
+  `not_imported_by_anything`, including this PR's `assurance/` scripts). They
+  are scripts meant to be run directly.
 - **Weaver Nexus:** no source material is available in the repository, so
   compatibility with it was not evaluated.

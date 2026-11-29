@@ -48,16 +48,44 @@ All notable changes. Finding IDs (`PAN-*`) refer to
 
 ### Assurance
 
-- **Rust unit tests:** 8 added, where there were 0.
-- **Python tests:** 9 new files, 110 new tests in all. The suite went from
-  149 to 259 passing (1 skipped, as before).
+- **Rust unit tests:** 11 added, where there were 0.
+- **Python tests:** 11 new files, 136 new tests in all. The suite went from
+  149 to 285 passing (1 skipped, as before), with no pytest warnings.
 - **`formal/authorization_bmc.py`:** bounded model check of the candidate
   gate, with no violation to depth 10.
 - **`assurance/`:** findings register, invariant registry, implemented
   architecture map, static inventory, mutation campaign and evidence manifest.
 
-### Not changed, needs a decision
+### Decisions acted on (HD-1 to HD-9)
 
-Hash preimage ambiguity (PAN-017), the stale committed `ouroboros_sync.so`
-(PAN-019), wiring in the authorization gate, and the other decisions `HD-1`
-to `HD-10` in `assurance/findings.json`.
+- **Ouroboros block hash version 2** (PAN-017): a domain tag, fixed-width
+  numbers and length-prefixed strings. Altered blocks no longer verify, and
+  the encoding is cross-checked against an independent Python
+  implementation. Every block hash changes.
+- **Committed `ouroboros_sync.so` rebuilt** (PAN-019, PAN-020): a stable-ABI
+  build for Python 3.10+ from tracked source and a now-tracked `Cargo.lock`,
+  with provenance in `assurance/native_binary_provenance.json`. CI tests the
+  committed binary before rebuilding.
+- **Signed reviewer statements** (PAN-038): approve, reject and revoke are
+  Ed25519-signed. The gate holds only public keys, which adds the
+  `cryptography` dependency.
+- **Self-learning agent** (PAN-013, PAN-011): rewritten to run, and its
+  outward actions go through the gate. The self-exemption flag is removed,
+  and the duplicate copy in `aios_pandora/` is deleted.
+- **`launch.sh`** (PAN-031): no longer starts the antivirus installer or the
+  iptables firewall at boot.
+- **Packaging** (PAN-033): `pip install` now provides a working `pandora`
+  command; `python_requires` is `>=3.10`.
+- **Small fixes** (PAN-034 to PAN-036): no `logging.basicConfig` at import
+  time; the health check no longer reports NaN as healthy; lint and test
+  warnings fixed.
+
+### Still open
+
+- **HD-4:** the WSL terminal has no TLS.
+- **HD-10:** the merge order of the open pull requests is the maintainer's
+  decision.
+- **PAN-030:** latent defects behind draft PR #5's disabled entry points.
+- **Operational ratification of the gate (HD-1):** who the real reviewers
+  are, and whether operator tools should go through it, is also still a
+  human decision.

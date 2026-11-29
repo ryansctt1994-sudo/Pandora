@@ -187,9 +187,9 @@
    "title": "No protected execution path is mediated by an enforceable authorization boundary",
    "evidence": "the only pre-action gate is CorePrinciples.check_action (substring blocklist) in self_learning_agent.py, which cannot run; assess_action notifies no one; nothing checks an approval before acting",
    "root_cause": "assessment, review, approval and execution were never separated or enforced",
-   "fix_commit": "98c1c0c",
-   "status": "candidate",
-   "remediation": "ethics/authorization.py: fail-closed decision state machine, bounded model checked; NOT wired in",
+   "fix_commit": "98c1c0c, b560ddc, 37eafa2",
+   "status": "mitigated",
+   "remediation": "Candidate gate now requires Ed25519-signed reviewer statements (b560ddc) and mediates every outward action of the self-learning agent (37eafa2). Still not operationally ratified: reviewers, keys and policy come from whoever constructs the gate, and operator tools (wsl_access_terminal, installers) are not routed through it.",
    "human_decision": "HD-1",
    "ci": {
     "run": "https://github.com/ryansctt1994-sudo/Pandora/actions/runs/46254952007",
@@ -206,7 +206,7 @@
    "root_cause": "keyword matching without context",
    "fix_commit": "c7fdd6e",
    "status": "mitigated",
-   "remediation": "declared ADVISORY_ONLY; behavior pinned by characterization tests; not changed",
+   "remediation": "declared ADVISORY_ONLY; the agent now uses it only as a log signal (37eafa2); behavior pinned",
    "human_decision": "HD-6",
    "ci": {
     "run": "https://github.com/ryansctt1994-sudo/Pandora/actions/runs/46254952007",
@@ -220,15 +220,9 @@
    "component": "self_learning_agent.py, aios_pandora/self_learning_agent.py",
    "title": "Self-learning agent is a non-functional fragment with a self-exempting check",
    "evidence": "no __init__: every method raises AttributeError; is_external_effect=False skips the check; two identical copies; nothing imports either",
-   "fix_commit": "c7fdd6e",
-   "status": "mitigated",
-   "remediation": "status docstring only",
-   "human_decision": "HD-6",
-   "ci": {
-    "run": "https://github.com/ryansctt1994-sudo/Pandora/actions/runs/46254952007",
-    "head_sha": "180cf504e6e89c56c0b72bc50409f2fd51ff7399",
-    "result": "python 3.11, 3.12, 3.13 success; 257 passed, 0 skipped (3.13 job)"
-   }
+   "fix_commit": "37eafa2",
+   "status": "fixed",
+   "remediation": "agent rewritten to run and to propose outward actions through the gate; self-exemption flag removed; duplicate copy deleted"
   },
   {
    "id": "PAN-014",
@@ -286,8 +280,9 @@
    "evidence": "AethelBlock(0, 1.5, '5x', ...) and AethelBlock(0, 1.55, 'x', ...) hash identically; changing timestamp and data that way leaves verify_hash() True",
    "root_cause": "fields concatenated with no delimiter or length prefix",
    "invariant": "INV-SYNC-4",
-   "status": "open",
-   "human_decision": "HD-2"
+   "status": "fixed",
+   "fix_commit": "650533e",
+   "remediation": "version 2 hash: domain tag, fixed-width numbers, length-prefixed strings; cross-checked against an independent Python implementation"
   },
   {
    "id": "PAN-018",
@@ -310,16 +305,17 @@
    "component": "ouroboros_sync.so",
    "title": "The committed native binary is stale, vulnerable and not reproducible",
    "evidence": "built with rustc 1.93.0 and pyo3 0.20.3; fails the 4 native regression tests; a fresh build is not bit-identical; no recipe reproduces it",
-   "status": "open",
-   "human_decision": "HD-3"
+   "status": "fixed",
+   "fix_commit": "5c81513",
+   "remediation": "rebuilt as an abi3 (Python 3.10+) binary from tracked source and Cargo.lock; provenance in assurance/native_binary_provenance.json; CI tests the committed binary before rebuilding"
   },
   {
    "id": "PAN-020",
    "severity": "P3",
    "component": ".gitignore",
    "title": "Cargo.lock is ignored, so native dependency resolution is not pinned",
-   "status": "open",
-   "human_decision": "HD-7"
+   "status": "fixed",
+   "fix_commit": "5c81513"
   },
   {
    "id": "PAN-021",
@@ -467,8 +463,8 @@
    "component": "launch.sh",
    "title": "Every boot starts the AV installer and the iptables firewall in the background",
    "evidence": "launch.sh runs security/launch_av_on_boot.sh (installs a root service with a placeholder path and Restart=always) and security/fluid_firewall.py; PR #5 disables those scripts but does not change launch.sh",
-   "status": "open",
-   "human_decision": "HD-8"
+   "status": "fixed",
+   "fix_commit": "e953b39"
   },
   {
    "id": "PAN-032",
@@ -484,7 +480,8 @@
    "component": "setup.py",
    "title": "Packaging is broken and points at another repository",
    "evidence": "find_packages() returns benchmarks, geometric_learning, pandora_aios, quantum_profiles; main.py and ethics/ are not packaged, so console script pandora=main:main fails after install; url is github.com/janschulzik-cmyk/Pandora",
-   "status": "open"
+   "status": "fixed",
+   "fix_commit": "406b7c2"
   },
   {
    "id": "PAN-034",
@@ -492,22 +489,25 @@
    "component": "internet_consciousness_stream.py, xai_api_integration.py, METACUBE_BLUEPRINT/panthetic_system.py",
    "title": "Library modules configure global logging and print at import time",
    "evidence": "assurance/component_inventory.json import_time_side_effects",
-   "status": "open"
+   "status": "fixed",
+   "fix_commit": "406b7c2"
   },
   {
    "id": "PAN-035",
    "severity": "P3",
    "component": "pandora_aios/ai_engine.py",
-   "title": "analyze_system_health divides by memory_info['total'] unguarded",
-   "evidence": "by reading; unreachable with the kernel's fixed total",
-   "status": "open"
+   "title": "analyze_system_health divided by memory_info['total'] unguarded and called NaN healthy",
+   "evidence": "zero total raised ZeroDivisionError; a NaN total reported 'healthy' (every comparison false)",
+   "status": "fixed",
+   "fix_commit": "406b7c2"
   },
   {
    "id": "PAN-036",
    "severity": "P3",
    "component": "pandora_aios/shell.py",
    "title": "Unused imports and placeholder-less f-strings (pyflakes)",
-   "status": "open"
+   "status": "fixed",
+   "fix_commit": "406b7c2"
   },
   {
    "id": "PAN-037",
@@ -515,49 +515,72 @@
    "component": "assimilate.py",
    "title": "Stub web portal on all interfaces with an unauthenticated /clear",
    "evidence": "app.run(host='0.0.0.0'); /clear needs no auth; .strip() is described as sanitization; responses are canned; output rendered with textContent and Jinja autoescaping (no XSS found)",
-   "status": "open"
+   "status": "accepted",
+   "remediation": "not changed: the portal exists to be reached from a phone on the LAN, and it executes nothing (canned replies)"
+  },
+  {
+   "id": "PAN-038",
+   "severity": "P1",
+   "component": "ethics/authorization.py",
+   "title": "Reviewer identity was a name, so approvals, rejections and revocations could be forged",
+   "evidence": "any caller could revoke or reject by passing the string 'bob'; any Approval naming a reviewer was accepted",
+   "root_cause": "no authentication of reviewer actions",
+   "invariant": "INV-AUTH-IDENTITY",
+   "fix_commit": "b560ddc",
+   "status": "fixed",
+   "remediation": "Ed25519-signed ReviewerStatement for approve, reject and revoke; the gate holds only public keys"
   }
  ],
  "human_decisions": [
   {
    "id": "HD-1",
-   "question": "Should ethics/authorization.py be put in front of real effects? If so: which actions are protected, who the reviewers are, and whether any class of action may skip human review. Until then it protects nothing."
+   "question": "Should ethics/authorization.py be put in front of real effects? If so: which actions are protected, who the reviewers are, and whether any class of action may skip human review. Until then it protects nothing.",
+   "resolution": "partly resolved: the gate mediates the agent's outward actions (37eafa2). Operational ratification -- real reviewers, keys, policy, and whether operator tools should go through it -- remains a human decision."
   },
   {
    "id": "HD-2",
-   "question": "Change the Ouroboros block hash to an unambiguous, versioned encoding? This changes every block hash and any external producer's format."
+   "question": "Change the Ouroboros block hash to an unambiguous, versioned encoding? This changes every block hash and any external producer's format.",
+   "resolution": "resolved: version 2 hash (650533e)."
   },
   {
    "id": "HD-3",
-   "question": "For the tracked ouroboros_sync.so: commit a rebuilt binary (with a recorded recipe), stop tracking it and build in CI and setup, or keep it? It currently ships the vulnerable behavior."
+   "question": "For the tracked ouroboros_sync.so: commit a rebuilt binary (with a recorded recipe), stop tracking it and build in CI and setup, or keep it? It currently ships the vulnerable behavior.",
+   "resolution": "resolved: committed binary rebuilt with recorded provenance; CI tests it (5c81513)."
   },
   {
    "id": "HD-4",
-   "question": "wsl_access_terminal.py: add TLS and per-user credentials, restrict it to a Unix socket, or retire it?"
+   "question": "wsl_access_terminal.py: add TLS and per-user credentials, restrict it to a Unix socket, or retire it?",
+   "resolution": "open: TLS needs certificate handling in the PowerShell and batch clients too; recommended options are an SSH tunnel to the loopback-bound server, or retiring the tool."
   },
   {
    "id": "HD-5",
-   "question": "Ratify disabling automerge_script.py. Any automatic path to main should go through a reviewed pull request."
+   "question": "Ratify disabling automerge_script.py. Any automatic path to main should go through a reviewed pull request.",
+   "resolution": "resolved: automerge stays disabled; any path to main goes through a reviewed pull request."
   },
   {
    "id": "HD-6",
-   "question": "CorePrinciples.check_action and the self-learning agent: replace, keep as advisory, or remove? Delete one of the two identical agent copies?"
+   "question": "CorePrinciples.check_action and the self-learning agent: replace, keep as advisory, or remove? Delete one of the two identical agent copies?",
+   "resolution": "resolved: agent rewritten and routed through the gate, duplicate deleted, check_action kept as an advisory signal only (37eafa2)."
   },
   {
    "id": "HD-7",
-   "question": "Commit rust_modules/ouroboros_sync/Cargo.lock (recommended for a binary artifact), changing the .gitignore convention?"
+   "question": "Commit rust_modules/ouroboros_sync/Cargo.lock (recommended for a binary artifact), changing the .gitignore convention?",
+   "resolution": "resolved: Cargo.lock tracked (5c81513)."
   },
   {
    "id": "HD-8",
-   "question": "After PR #5, stop launch.sh from starting the AV installer and firewall at boot?"
+   "question": "After PR #5, stop launch.sh from starting the AV installer and firewall at boot?",
+   "resolution": "resolved: launch.sh no longer starts the security scripts (e953b39)."
   },
   {
    "id": "HD-9",
-   "question": "How should approver identity be authenticated for the gate (signatures, an identity provider)? 'approver' is currently an identity claim."
+   "question": "How should approver identity be authenticated for the gate (signatures, an identity provider)? 'approver' is currently an identity claim.",
+   "resolution": "resolved: Ed25519-signed reviewer statements (b560ddc)."
   },
   {
    "id": "HD-10",
-   "question": "Merge order for open PRs #4, #5, #6, #7 and #8; #8 does not touch security/ or the quantum validation PR #4 changes."
+   "question": "Merge order for open PRs #4, #5, #6, #7 and #8; #8 does not touch security/ or the quantum validation PR #4 changes.",
+   "resolution": "open: merge order of draft PRs #4-#8 is the maintainer's decision."
   }
  ]
 }
