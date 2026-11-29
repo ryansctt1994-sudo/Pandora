@@ -557,6 +557,21 @@
    "findings": [
     "PAN-011"
    ]
+  },
+  {
+   "id": "INV-KEY-1",
+   "component": "governed/reviewer.py",
+   "statement": "A reviewer's private key is generated and used only by the reviewer tool, in its own process; it is encrypted at rest by default, never overwritten, and signing requires the reviewer to confirm the request digest.",
+   "evidence": [
+    {
+     "kind": "unit",
+     "ref": "tests/test_reviewer_tool.py (12 tests; signing runs in a subprocess, the gate loads only .pub files)"
+    }
+   ],
+   "status": "enforced by the tool; storage and handling on the reviewer's machine are procedural (assurance/REVIEWER_KEYS.md)",
+   "findings": [
+    "PAN-038"
+   ]
   }
  ]
 }

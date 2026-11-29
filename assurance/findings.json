@@ -585,7 +585,7 @@
   {
    "id": "HD-1",
    "question": "Should ethics/authorization.py be put in front of real effects? If so: which actions are protected, who the reviewers are, and whether any class of action may skip human review. Until then it protects nothing.",
-   "resolution": "partly resolved: the gate mediates the agent's outward actions (37eafa2). Operational ratification -- real reviewers, keys, policy, and whether operator tools should go through it -- remains a human decision."
+   "resolution": "partly resolved: the gate mediates the agent's outward actions (37eafa2); reviewer key tooling and lifecycle exist (governed/reviewer.py, assurance/REVIEWER_KEYS.md). Still a human decision: who the reviewers are, and whether operator tools should go through the gate."
   },
   {
    "id": "HD-2",

@@ -92,6 +92,18 @@ All notable changes. Finding IDs (`PAN-*`) refer to
 - **`assurance/ROADMAP.md`:** phases P0 to P7, each with an acceptance gate and
   its current status.
 
+### Reviewer keys (roadmap P1)
+
+- **`python -m governed.reviewer`:** commands `keygen`, `show`, `sign`,
+  `verify` and `fingerprint`. Private keys are encrypted by default, stored
+  `0600` and never overwritten, and they stay in the reviewer's process.
+  `sign` requires typing the request digest prefix.
+- **Request and statement serialization:** strict JSON round-trips for
+  `ActionRequest` (with an embedded digest) and `ReviewerStatement`.
+- **`assurance/REVIEWER_KEYS.md`:** the key lifecycle, covering generation,
+  out-of-band fingerprint registration, signing, rotation, revocation and
+  compromise.
+
 ### Still open
 
 - **HD-4:** the WSL terminal has no TLS.

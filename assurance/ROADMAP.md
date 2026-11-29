@@ -21,7 +21,7 @@ path breaks the property.
 | Phase | Objective | Acceptance gate | Status | Evidence / what is missing |
 |---|---|---|---|---|
 | P0 | Evidence closure | Main-branch CI passes | **Done** | [Run 31](https://github.com/ryansctt1994-sudo/Pandora/actions/runs/46285063162) on `5c0fcfb` |
-| P1 | Human authority (HD-1) | Reviewer identities and key lifecycle documented | **Open: needs a human** | Choose reviewers. Decide how private keys are generated, stored, rotated and revoked. The gate already holds only public keys. |
+| P1 | Human authority (HD-1) | Reviewer identities and key lifecycle documented | **Tooling and lifecycle done; identities need a human** | `python -m governed.reviewer` generates encrypted keys and signs exported requests in a separate process. The lifecycle (generate, register with an out-of-band fingerprint, sign, rotate, revoke, compromise) is in `assurance/REVIEWER_KEYS.md`. Still open: who the reviewers are. |
 | P2 | Mandatory authorization | No protected execution path bypasses the gate, within a defined scope | **Partial** | Mediated: the agent's actions and file writes through `ProtectedFileExecutor`. Not mediated: operator tools (the WSL terminal, the installers) and every other script. The scope still has to be defined (P1). |
 | P3 | Real orchestration | One working end-to-end governed agent | **Partial** | `examples/governed_file_change.py` is a governed file change from proposal to ledger, 21/21 checks. The orchestrator (`startup/pandora_launcher.py`) is still a stub, and nothing constructs the agent at runtime. |
 | P4 | Adversarial assurance | Replay, privilege escalation, crash and bypass testing | **Partial** | Done: replay, self-approval, forged identity, content swap, path escape, a time-of-check/time-of-use symlink swap, ledger tampering, a 20-mutant campaign, and a bounded model check to depth 10. Missing: crash recovery (the gate's state is in memory), process isolation for the executor, and fuzzing. |
@@ -31,9 +31,8 @@ path breaks the property.
 
 ## Next engineering steps, in order
 
-1. **P1 key lifecycle.** Add a reviewer-side tool that generates a key pair
-   and signs an exported request file, so the private key never enters the
-   agent's process. Document rotation and revocation.
+1. ~~**P1 key lifecycle.**~~ Done: `governed/reviewer.py` and
+   `assurance/REVIEWER_KEYS.md`.
 2. **P4 persistence.** Persist gate decisions and used nonces, so a restart
    can neither forget a used nonce (replay) nor lose a pending decision.
    Recover from the evidence ledger.

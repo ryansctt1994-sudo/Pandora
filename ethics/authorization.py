@@ -108,6 +108,29 @@ class ActionRequest:
     requester: str
     policy_version: str
 
+    def to_dict(self) -> Dict[str, Any]:
+        return {"action_id": self.action_id, "action": self.action, "scope": list(self.scope),
+                "requester": self.requester, "policy_version": self.policy_version,
+                "digest": self.digest()}
+
+    @classmethod
+    def from_dict(cls, data: Any) -> "ActionRequest":
+        """Parse an exported request. The embedded digest must match, so a
+        reviewer is shown exactly the request they will be signing."""
+        if not isinstance(data, dict) or set(data) != {"action_id", "action", "scope", "requester",
+                                                       "policy_version", "digest"}:
+            raise ValueError("not an exported ActionRequest")
+        for name in ("action_id", "action", "requester", "policy_version", "digest"):
+            if not isinstance(data[name], str):
+                raise ValueError(f"{name} must be a string")
+        if not isinstance(data["scope"], list) or not all(isinstance(x, str) for x in data["scope"]):
+            raise ValueError("scope must be a list of strings")
+        request = cls(data["action_id"], data["action"], tuple(data["scope"]), data["requester"],
+                      data["policy_version"])
+        if request.digest() != data["digest"]:
+            raise ValueError("digest does not match the request's fields")
+        return request
+
     def digest(self) -> str:
         canonical = json.dumps(
             {
@@ -146,6 +169,34 @@ class ReviewerStatement:
     expires_at: float
     reason: str = ""
     signature: bytes = b""
+
+    def to_dict(self) -> Dict[str, Any]:
+        return {"verb": self.verb, "reviewer": self.reviewer, "request_digest": self.request_digest,
+                "policy_version": self.policy_version, "nonce": self.nonce,
+                "issued_at": self.issued_at, "expires_at": self.expires_at, "reason": self.reason,
+                "signature": self.signature.hex()}
+
+    @classmethod
+    def from_dict(cls, data: Any) -> "ReviewerStatement":
+        """Parse a statement file. Structure only; the gate checks the signature."""
+        fields = {"verb", "reviewer", "request_digest", "policy_version", "nonce", "issued_at",
+                  "expires_at", "reason", "signature"}
+        if not isinstance(data, dict) or set(data) != fields:
+            raise ValueError("not a ReviewerStatement")
+        for name in fields - {"issued_at", "expires_at"}:
+            if not isinstance(data[name], str):
+                raise ValueError(f"{name} must be a string")
+        for name in ("issued_at", "expires_at"):
+            value = data[name]
+            if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
+                raise ValueError(f"{name} must be a finite number")
+        try:
+            signature = bytes.fromhex(data["signature"])
+        except ValueError:
+            raise ValueError("signature must be hex") from None
+        return cls(data["verb"], data["reviewer"], data["request_digest"], data["policy_version"],
+                   data["nonce"], float(data["issued_at"]), float(data["expires_at"]), data["reason"],
+                   signature)
 
     def payload(self) -> bytes:
         """The exact bytes that are signed. Floats are encoded with repr(),
