@@ -28,7 +28,7 @@ not authorize anything operationally: reviewers, their keys and the policy
 version are supplied by whoever constructs the gate.
 """
 
-from typing import Any, Callable, Dict, List, Optional, Sequence
+from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
 
 from ethics.authorization import ActionRequest, AuthorizationGate, DecisionState, ExecutionPermit
 from ethics.core_principles import CorePrinciples
@@ -50,6 +50,7 @@ class PandoraSelfLearningAgent:
         self.oversight = oversight or HumanOversightHook()
         self.state_history: List[tuple] = []
         self.events: List[str] = []
+        self._pending_files: Dict[str, Tuple[Any, bytes, Any]] = {}
 
     def log_event(self, message: str) -> None:
         self.events.append(message)
@@ -98,6 +99,55 @@ class PandoraSelfLearningAgent:
         result = self.gate.execute(action_id, permit, operation)
         self.log_event(f"executed {action_id!r}")
         return result
+
+    def propose_file_change(self, action_id: str, executor, path: str, content: bytes) -> DecisionState:
+        """Propose writing `content` to `path` under the executor's protected
+        root. The request's action string carries the content's SHA-256, so a
+        reviewer's signature covers these exact bytes."""
+        from governed.file_executor import FileChange
+        executor.check_path(path)
+        change = FileChange.from_content(path, content)
+        self._pending_files[action_id] = (change, content, executor)
+        # Overwriting a file is not reversible from the executor's side.
+        return self.propose_action(action_id, change.action(), [executor.scope(path)],
+                                   expected_outcomes={"workspace": 0.5}, reversible=False,
+                                   action_type="file_write")
+
+    def apply_file_change(self, action_id: str, ledger) -> Dict[str, Any]:
+        """After human approval: obtain the permit, let the executor write the
+        file, read it back, confirm the effect with the gate, and record the
+        whole decision in the evidence ledger. Raises AuthorizationError if
+        the change was not approved."""
+        from governed.file_executor import ExecutorError
+        change, content, executor = self._pending_files[action_id]
+        permit = self.request_permit(action_id)
+        result = self.act(action_id, permit, executor.operation(change, content))
+        observed = executor.observe(change)
+        if observed != change.sha256:
+            ledger.append("file_change_mismatch", {"action_id": action_id, "expected": change.sha256,
+                                                   "observed": observed})
+            raise ExecutorError(f"file on disk has sha256 {observed}, approved {change.sha256}")
+        self.gate.confirm_effect(action_id, f"read back {change.path}: sha256 {observed}")
+        approval = self.gate.approval(action_id)
+        audit = self.gate.audit_log(action_id)
+        record = {
+            "action_id": action_id,
+            "request_digest": self.gate.request(action_id).digest(),
+            "action": change.action(),
+            "requester": self.name,
+            "policy_version": self.gate.policy_version,
+            "approved_by": approval.reviewer,
+            "approval_nonce": approval.nonce,
+            "approval_signature": approval.signature.hex(),
+            "permit_id": permit.permit_id,
+            "result": result,
+            "observed_sha256": observed,
+            "gate_audit_head": audit[-1].hash,
+            "gate_audit_verified": self.gate.verify_audit(action_id),
+        }
+        record["ledger_entry"] = ledger.append("file_change_executed", record)
+        del self._pending_files[action_id]
+        return record
 
     def adapt_to_state(self, action_id: str = "alert-1") -> DecisionState:
         """The previous example action, now proposed rather than performed."""

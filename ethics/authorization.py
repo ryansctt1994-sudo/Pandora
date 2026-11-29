@@ -248,6 +248,14 @@ class AuthorizationGate:
     def reviewers(self) -> FrozenSet[str]:
         return self._reviewers
 
+    def request(self, action_id: str) -> ActionRequest:
+        """The request as proposed (immutable)."""
+        return self._get(action_id).request
+
+    def approval(self, action_id: str) -> Optional[ReviewerStatement]:
+        """The accepted signed approval, if any (immutable)."""
+        return self._get(action_id).approval
+
     def state(self, action_id: str) -> DecisionState:
         return self._get(action_id).state
 
