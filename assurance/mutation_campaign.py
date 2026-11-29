@@ -28,18 +28,19 @@ TARGET = os.path.join("ethics", "authorization.py")
 # name: (old, new, expected unit verdict, expected bmc verdict, note)
 MUTANTS = {
     "self-approval allowed": (
-        "if approval.approver == decision.request.requester:", "if False:", "killed", "killed", ""),
+        'if verb == "approve" and statement.reviewer == decision.request.requester:', "if False:",
+        "killed", "killed", ""),
     "outsider approval allowed": (
-        'if approval.approver not in self._reviewers:\n            return f"{approval.approver!r} is not an authorized reviewer"',
+        'if statement.reviewer not in self._reviewers:\n            return f"{statement.reviewer!r} is not an authorized reviewer"',
         'if False:\n            return ""', "killed", "killed", ""),
     "digest binding removed": (
-        "if approval.request_digest != decision.request.digest():", "if False:", "killed", "killed", ""),
+        "if statement.request_digest != decision.request.digest():", "if False:", "killed", "killed", ""),
     "policy binding removed": (
-        "if approval.policy_version != self._policy_version:", "if False:", "killed", "killed", ""),
+        "if statement.policy_version != self._policy_version:", "if False:", "killed", "killed", ""),
     "nonce not recorded": (
-        "self._used_nonces.add(approval.nonce)", "pass", "killed", "killed", ""),
+        "self._used_nonces.add(statement.nonce)", "pass", "killed", "killed", ""),
     "approval expiry ignored": (
-        "if approval.expires_at <= now:", "if False:", "killed", "killed", ""),
+        "if statement.expires_at <= now:", "if False:", "killed", "killed", ""),
     "permit expiry ignored": (
         "        if decision.state is S.AUTHORIZED and decision.permit is not None:\n            deadline = decision.permit.expires_at",
         "        if decision.state is S.AUTHORIZED and decision.permit is not None:\n            deadline = None",
@@ -80,14 +81,12 @@ MUTANTS = {
     "duplicate proposals merge": (
         "if request.action_id in self._decisions:", "if False:", "killed", "survived",
         "BMC: proposals happen once, at setup"),
-    "revoke by anyone": (
-        "    def revoke(self, action_id: str, reviewer: str, reason: str) -> DecisionState:\n        decision = self._get(action_id)\n        if reviewer not in self._reviewers:",
-        "    def revoke(self, action_id: str, reviewer: str, reason: str) -> DecisionState:\n        decision = self._get(action_id)\n        if False:",
-        "killed", "killed", ""),
-    "reject by anyone": (
-        "    def reject(self, action_id: str, reviewer: str, reason: str) -> DecisionState:\n        decision = self._get(action_id)\n        if reviewer not in self._reviewers:",
-        "    def reject(self, action_id: str, reviewer: str, reason: str) -> DecisionState:\n        decision = self._get(action_id)\n        if False:",
-        "killed", "killed", "unit test added after this campaign first found the gap"),
+    "signature not verified": (
+        "            self._reviewer_keys[statement.reviewer].verify(statement.signature, payload)",
+        "            pass", "killed", "killed", ""),
+    "statement verb not checked": (
+        "if statement.verb != verb:", "if False:", "killed", "survived",
+        "BMC: every event signs the verb it submits; the unit test reuses an approve statement to revoke"),
 }
 
 

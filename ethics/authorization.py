@@ -29,14 +29,18 @@ Restrictive defaults, because the policy is unspecified:
       when the gate is built. No method adds a reviewer or relaxes a
       constraint, so no caller -- including an agent holding the gate -- can
       grant itself authority through the API.
+    * Every reviewer action (approve, reject, revoke) is a ReviewerStatement
+      signed with that reviewer's Ed25519 private key. The gate holds only
+      public keys, so it -- and anything holding it, an agent included --
+      can verify a statement but cannot forge one.
 
 What this is not:
 
     * Not a security sandbox. Code in the same Python process can reach
       private attributes; the guarantees are about the API, not isolation.
-    * Not authentication. "approver" is an identity claim. Binding it to a
-      real person (signatures, an identity provider) is unspecified and is
-      recorded as a human decision.
+    * Not key management. Generating, distributing, storing and rotating
+      reviewers' private keys happens outside this module; a stolen private
+      key is a stolen identity.
     * Not persistent. State lives in memory; crash recovery is not handled.
 """
 
@@ -47,7 +51,10 @@ import time
 import uuid
 from dataclasses import dataclass, field
 from enum import Enum
-from typing import Any, Callable, Dict, FrozenSet, List, Optional, Sequence, Tuple
+from typing import Any, Callable, Dict, FrozenSet, List, Mapping, Optional, Sequence, Tuple
+
+from cryptography.exceptions import InvalidSignature
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey, Ed25519PublicKey
 
 from ethics.formal_constraints import EthicalAssessment, EthicalStatus
 
@@ -116,15 +123,51 @@ class ActionRequest:
         return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
 
 
+#: Reviewer verbs a statement can carry.
+VERBS = frozenset({"approve", "reject", "revoke"})
+_STATEMENT_DOMAIN = "pandora/reviewer-statement/v1"
+
+
 @dataclass(frozen=True)
-class Approval:
-    """A human's approval of exactly one request under one policy version."""
-    approver: str
+class ReviewerStatement:
+    """A reviewer's signed decision about exactly one request.
+
+    verb is "approve", "reject" or "revoke". The signature covers every other
+    field (see payload()), so the statement is bound to one request digest,
+    one policy version, one nonce and one validity window. Build one with
+    sign_statement(); the gate verifies it against the reviewer's public key.
+    """
+    verb: str
+    reviewer: str
     request_digest: str
     policy_version: str
     nonce: str
     issued_at: float
     expires_at: float
+    reason: str = ""
+    signature: bytes = b""
+
+    def payload(self) -> bytes:
+        """The exact bytes that are signed. Floats are encoded with repr(),
+        which round-trips exactly; JSON with sorted keys fixes field order."""
+        return json.dumps(
+            {"domain": _STATEMENT_DOMAIN, "verb": self.verb, "reviewer": self.reviewer,
+             "request_digest": self.request_digest, "policy_version": self.policy_version,
+             "nonce": self.nonce, "issued_at": repr(self.issued_at),
+             "expires_at": repr(self.expires_at), "reason": self.reason},
+            sort_keys=True, separators=(",", ":"), ensure_ascii=True,
+        ).encode("ascii")
+
+
+def sign_statement(private_key: Ed25519PrivateKey, verb: str, reviewer: str, request: "ActionRequest",
+                   policy_version: str, nonce: str, issued_at: float, expires_at: float,
+                   reason: str = "") -> ReviewerStatement:
+    """Create a signed statement. Runs on the reviewer's side, with their key."""
+    unsigned = ReviewerStatement(verb, reviewer, request.digest(), policy_version, nonce,
+                                 issued_at, expires_at, reason)
+    signature = private_key.sign(unsigned.payload())
+    return ReviewerStatement(verb, reviewer, unsigned.request_digest, policy_version, nonce,
+                             issued_at, expires_at, reason, signature)
 
 
 @dataclass(frozen=True)
@@ -155,7 +198,7 @@ class _Decision:
     request: ActionRequest
     state: DecisionState
     assessment: Optional[EthicalAssessment] = None
-    approval: Optional[Approval] = None
+    approval: Optional[ReviewerStatement] = None
     permit: Optional[ExecutionPermit] = None
     permit_consumed: bool = False
     audit: List[AuditEntry] = field(default_factory=list)
@@ -167,7 +210,7 @@ class AuthorizationGate:
     def __init__(
         self,
         policy_version: str,
-        reviewers: Sequence[str],
+        reviewers: Mapping[str, Ed25519PublicKey],
         constraints: Sequence[Tuple[str, Constraint]] = (),
         max_approval_ttl: float = 3600.0,
         permit_ttl: float = 300.0,
@@ -175,14 +218,19 @@ class AuthorizationGate:
     ):
         if not isinstance(policy_version, str) or not policy_version:
             raise ValueError("policy_version must be a non-empty string")
-        reviewer_set = frozenset(reviewers)
-        if not reviewer_set or not all(isinstance(r, str) and r for r in reviewer_set):
-            raise ValueError("at least one non-empty reviewer identity is required")
+        if not isinstance(reviewers, Mapping) or not reviewers:
+            raise ValueError("reviewers must map at least one reviewer name to an Ed25519 public key")
+        for name, key in reviewers.items():
+            if not isinstance(name, str) or not name:
+                raise ValueError("reviewer names must be non-empty strings")
+            if not isinstance(key, Ed25519PublicKey):
+                raise ValueError(f"reviewer {name!r} needs an Ed25519PublicKey, got {type(key).__name__}")
         for name, ttl in (("max_approval_ttl", max_approval_ttl), ("permit_ttl", permit_ttl)):
             if isinstance(ttl, bool) or not isinstance(ttl, (int, float)) or not math.isfinite(ttl) or ttl <= 0:
                 raise ValueError(f"{name} must be a positive finite number")
         self._policy_version = policy_version
-        self._reviewers = reviewer_set
+        self._reviewer_keys: Dict[str, Ed25519PublicKey] = dict(reviewers)
+        self._reviewers = frozenset(self._reviewer_keys)
         self._constraints = tuple(constraints)
         self._max_approval_ttl = float(max_approval_ttl)
         self._permit_ttl = float(permit_ttl)
@@ -270,41 +318,48 @@ class AuthorizationGate:
                   decision.state, decision.state, detail)
 
     def approve(self, action_id: str, approval: Any) -> DecisionState:
+        """Accept a signed "approve" statement from a reviewer who is not the requester."""
         decision = self._get(action_id)
         self._require_state(decision, S.REVIEW_PENDING)
         if self._expire_if_due(decision):
             raise AuthorizationError("decision expired")
-        problem = self._approval_problem(decision, approval)
-        if problem:
-            self._log(decision, "approval_refused", decision.state, decision.state, problem)
-            raise AuthorizationError(problem)
-        # Consume the nonce before the state change, so a failure after this
-        # point cannot leave a replayable approval behind.
-        self._used_nonces.add(approval.nonce)
+        self._accept_statement(decision, approval, "approve")
         # Human approval cannot override a non-overridable constraint.
         if self._enforce_constraints(decision):
             raise AuthorizationError("a non-overridable constraint is violated; approval has no effect")
         decision.approval = approval
-        self._move(decision, S.APPROVED, f"approved by {approval.approver}")
+        self._move(decision, S.APPROVED, f"approved by {approval.reviewer}")
         return decision.state
 
-    def reject(self, action_id: str, reviewer: str, reason: str) -> DecisionState:
+    def reject(self, action_id: str, statement: Any) -> DecisionState:
+        """Accept a signed "reject" statement. Signed so that no one can
+        terminally reject someone else's decision by naming a reviewer."""
         decision = self._get(action_id)
-        if reviewer not in self._reviewers:
-            raise AuthorizationError(f"{reviewer!r} is not a reviewer")
         if decision.state in TERMINAL or decision.state in (S.EXECUTING, S.EXECUTED):
             raise AuthorizationError(f"cannot reject a decision in state {decision.state.value}")
-        self._move(decision, S.REJECTED, f"rejected by {reviewer}: {reason}")
+        self._accept_statement(decision, statement, "reject")
+        self._move(decision, S.REJECTED, f"rejected by {statement.reviewer}: {statement.reason}")
         return decision.state
 
-    def revoke(self, action_id: str, reviewer: str, reason: str) -> DecisionState:
+    def revoke(self, action_id: str, statement: Any) -> DecisionState:
+        """Accept a signed "revoke" statement before execution starts."""
         decision = self._get(action_id)
-        if reviewer not in self._reviewers:
-            raise AuthorizationError(f"{reviewer!r} is not a reviewer")
         if S.REVOKED not in TRANSITIONS.get(decision.state, frozenset()):
             raise AuthorizationError(f"cannot revoke a decision in state {decision.state.value}")
-        self._move(decision, S.REVOKED, f"revoked by {reviewer}: {reason}")
+        self._accept_statement(decision, statement, "revoke")
+        self._move(decision, S.REVOKED, f"revoked by {statement.reviewer}: {statement.reason}")
         return decision.state
+
+    def _accept_statement(self, decision: _Decision, statement: Any, verb: str) -> None:
+        """Validate a statement or raise; on success consume its nonce.
+
+        The nonce is consumed before any state change, so a failure after
+        this point cannot leave a replayable statement behind."""
+        problem = self._statement_problem(decision, statement, verb)
+        if problem:
+            self._log(decision, f"{verb}_refused", decision.state, decision.state, problem)
+            raise AuthorizationError(problem)
+        self._used_nonces.add(statement.nonce)
 
     def issue_permit(self, action_id: str) -> ExecutionPermit:
         decision = self._get(action_id)
@@ -414,32 +469,44 @@ class AuthorizationGate:
             return "requires_human_review is not a bool"
         return None
 
-    def _approval_problem(self, decision: _Decision, approval: Any) -> Optional[str]:
-        if not isinstance(approval, Approval):
-            return "not an Approval"
-        if approval.approver not in self._reviewers:
-            return f"{approval.approver!r} is not an authorized reviewer"
-        if approval.approver == decision.request.requester:
+    def _statement_problem(self, decision: _Decision, statement: Any, verb: str) -> Optional[str]:
+        if not isinstance(statement, ReviewerStatement):
+            return "not a ReviewerStatement"
+        if statement.verb != verb:
+            return f"statement verb is {statement.verb!r}, expected {verb!r}"
+        if statement.reviewer not in self._reviewers:
+            return f"{statement.reviewer!r} is not an authorized reviewer"
+        if verb == "approve" and statement.reviewer == decision.request.requester:
             return "a requester cannot approve their own request"
-        if approval.request_digest != decision.request.digest():
-            return "approval is bound to a different request"
-        if approval.policy_version != self._policy_version:
-            return f"approval is for policy {approval.policy_version!r}"
-        if not isinstance(approval.nonce, str) or not approval.nonce:
-            return "approval has no nonce"
-        if approval.nonce in self._used_nonces:
-            return "approval nonce already used (replay)"
+        if not isinstance(statement.signature, bytes):
+            return "statement signature is not bytes"
+        try:
+            payload = statement.payload()
+        except (TypeError, ValueError) as error:
+            return f"statement cannot be encoded: {error}"
+        try:
+            self._reviewer_keys[statement.reviewer].verify(statement.signature, payload)
+        except InvalidSignature:
+            return f"signature does not verify for reviewer {statement.reviewer!r}"
+        if statement.request_digest != decision.request.digest():
+            return "statement is bound to a different request"
+        if statement.policy_version != self._policy_version:
+            return f"statement is for policy {statement.policy_version!r}"
+        if not isinstance(statement.nonce, str) or not statement.nonce:
+            return "statement has no nonce"
+        if statement.nonce in self._used_nonces:
+            return "statement nonce already used (replay)"
         for name in ("issued_at", "expires_at"):
-            value = getattr(approval, name)
+            value = getattr(statement, name)
             if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
-                return f"approval.{name} is not a finite number"
+                return f"statement.{name} is not a finite number"
         now = self._clock()
-        if approval.issued_at > now:
-            return "approval is issued in the future"
-        if approval.expires_at <= now:
-            return "approval has expired"
-        if approval.expires_at - approval.issued_at > self._max_approval_ttl:
-            return "approval lifetime exceeds the gate's maximum"
+        if statement.issued_at > now:
+            return "statement is issued in the future"
+        if statement.expires_at <= now:
+            return "statement has expired"
+        if statement.expires_at - statement.issued_at > self._max_approval_ttl:
+            return "statement lifetime exceeds the gate's maximum"
         return None
 
     def _move(self, decision: _Decision, new_state: DecisionState, detail: str) -> None:

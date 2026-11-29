@@ -30,13 +30,13 @@ class TestBoundedModelCheck(unittest.TestCase):
 
     def test_checker_detects_a_seeded_defect(self):
         """Self-approval allowed: the checker must find the violating trace."""
-        original = authorization.AuthorizationGate._approval_problem
+        original = authorization.AuthorizationGate._statement_problem
 
-        def allow_self_approval(gate, decision, approval):
-            problem = original(gate, decision, approval)
+        def allow_self_approval(gate, decision, statement, verb):
+            problem = original(gate, decision, statement, verb)
             return None if problem == "a requester cannot approve their own request" else problem
 
-        with mock.patch.object(authorization.AuthorizationGate, "_approval_problem", allow_self_approval):
+        with mock.patch.object(authorization.AuthorizationGate, "_statement_problem", allow_self_approval):
             _, violations = authorization_bmc.explore(3)
         self.assertTrue(any("approve_self(B)" in trace[-1] for trace, _ in violations))
 

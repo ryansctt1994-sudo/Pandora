@@ -28,12 +28,21 @@ from dataclasses import dataclass, field
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from ethics.authorization import (  # noqa: E402
-    ActionRequest, Approval, AuthorizationError, AuthorizationGate,
+    ActionRequest, AuthorizationError, AuthorizationGate, ReviewerStatement,
     DecisionState as S, ExecutionPermit, TERMINAL, TRANSITIONS,
 )
 from ethics.formal_constraints import EthicalAssessment, EthicalStatus  # noqa: E402
 
+import dataclasses  # noqa: E402
+import hashlib  # noqa: E402
+
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey  # noqa: E402
+
 POLICY = "policy-v1"
+# Deterministic keys (seeded from the name) so runs are reproducible. Only
+# alice and bob are reviewers; mallory and agent hold keys the gate does not know.
+KEYS = {name: Ed25519PrivateKey.from_private_bytes(hashlib.sha256(name.encode()).digest())
+        for name in ("alice", "bob", "mallory", "agent")}
 ACTIONS = ("A", "B")
 # A is requested by a non-reviewer agent; B by a reviewer, so that a
 # reviewer approving their own request is reachable (it is refused by the
@@ -79,7 +88,7 @@ class Harness:
     def __init__(self):
         self.clock = Clock()
         self.world = World()
-        self.gate = AuthorizationGate(POLICY, reviewers=["alice", "bob"],
+        self.gate = AuthorizationGate(POLICY, reviewers={n: KEYS[n].public_key() for n in ("alice", "bob")},
                                       constraints=[("trip", self.world.constraint)],
                                       max_approval_ttl=APPROVAL_TTL, permit_ttl=PERMIT_TTL,
                                       clock=self.clock)
@@ -101,11 +110,17 @@ class Harness:
         self.counter += 1
         return f"n{self.counter}"
 
-    def approval(self, action, approver="alice", digest_of=None, policy=POLICY,
-                 nonce=None, issued_offset=0.0, ttl=APPROVAL_TTL / 2):
+    def statement(self, verb, action, reviewer="alice", digest_of=None, policy=POLICY,
+                  nonce=None, issued_offset=0.0, ttl=APPROVAL_TTL / 2, signer=None):
         issued = self.clock.now + issued_offset
         digest = self.requests[digest_of or action].digest()
-        return Approval(approver, digest, policy, nonce or self.fresh_nonce(), issued, issued + ttl)
+        unsigned = ReviewerStatement(verb, reviewer, digest, policy, nonce or self.fresh_nonce(),
+                                     issued, issued + ttl)
+        key = KEYS[signer or reviewer]
+        return dataclasses.replace(unsigned, signature=key.sign(unsigned.payload()))
+
+    def approval(self, action, approver="alice", **kwargs):
+        return self.statement("approve", action, approver, **kwargs)
 
 
 def _events():
@@ -151,10 +166,18 @@ def _events():
             h.gate.approve(a, h.approval(a, nonce=h.facts.nonces[0]))
         add(f"approve_replay({a})", approve_replay)
 
-        add(f"reject({a})", lambda h, a=a: h.gate.reject(a, "bob", "no"))
-        add(f"reject_by_agent({a})", lambda h, a=a: h.gate.reject(a, NON_REVIEWER, "self"))
-        add(f"revoke({a})", lambda h, a=a: h.gate.revoke(a, "bob", "revoked"))
-        add(f"revoke_by_agent({a})", lambda h, a=a: h.gate.revoke(a, NON_REVIEWER, "self"))
+        add(f"approve_forged_by_agent({a})",
+            lambda h, a=a: h.gate.approve(a, h.approval(a, approver="alice", signer=NON_REVIEWER)))
+        add(f"reject({a})", lambda h, a=a: h.gate.reject(a, h.statement("reject", a, "bob")))
+        add(f"reject_by_agent({a})",
+            lambda h, a=a: h.gate.reject(a, h.statement("reject", a, NON_REVIEWER)))
+        add(f"reject_forged_by_agent({a})",
+            lambda h, a=a: h.gate.reject(a, h.statement("reject", a, "bob", signer=NON_REVIEWER)))
+        add(f"revoke({a})", lambda h, a=a: h.gate.revoke(a, h.statement("revoke", a, "bob")))
+        add(f"revoke_by_agent({a})",
+            lambda h, a=a: h.gate.revoke(a, h.statement("revoke", a, NON_REVIEWER)))
+        add(f"revoke_forged_by_agent({a})",
+            lambda h, a=a: h.gate.revoke(a, h.statement("revoke", a, "bob", signer=NON_REVIEWER)))
 
         def issue(h, a=a):
             permit = h.gate.issue_permit(a)
