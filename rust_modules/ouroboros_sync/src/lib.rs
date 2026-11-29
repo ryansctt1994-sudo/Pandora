@@ -314,7 +314,7 @@ impl OuroborosSync {
     pub fn get_stability_stats(&self, py: Python<'_>) -> PyResult<Py<PyDict>> {
         {
             let dict = PyDict::new(py);
-            
+
             if self.stability_history.is_empty() {
                 dict.set_item("mean", 0.0)?;
                 dict.set_item("variance", 0.0)?;
@@ -322,20 +322,32 @@ impl OuroborosSync {
                 dict.set_item("max", 0.0)?;
                 dict.set_item("count", 0)?;
             } else {
-                let mean = self.stability_history.iter().sum::<f64>() / self.stability_history.len() as f64;
-                let variance = self.stability_history.iter()
+                let mean = self.stability_history.iter().sum::<f64>()
+                    / self.stability_history.len() as f64;
+                let variance = self
+                    .stability_history
+                    .iter()
                     .map(|x| (x - mean).powi(2))
-                    .sum::<f64>() / self.stability_history.len() as f64;
-                let min = self.stability_history.iter().cloned().fold(f64::INFINITY, f64::min);
-                let max = self.stability_history.iter().cloned().fold(f64::NEG_INFINITY, f64::max);
-                
+                    .sum::<f64>()
+                    / self.stability_history.len() as f64;
+                let min = self
+                    .stability_history
+                    .iter()
+                    .cloned()
+                    .fold(f64::INFINITY, f64::min);
+                let max = self
+                    .stability_history
+                    .iter()
+                    .cloned()
+                    .fold(f64::NEG_INFINITY, f64::max);
+
                 dict.set_item("mean", mean)?;
                 dict.set_item("variance", variance)?;
                 dict.set_item("min", min)?;
                 dict.set_item("max", max)?;
                 dict.set_item("count", self.stability_history.len())?;
             }
-            
+
             Ok(dict.unbind())
         }
     }
@@ -399,7 +411,7 @@ impl OuroborosSync {
         // Calculate simple average of recent history
         let window_size = std::cmp::min(history.len(), self.config.stability_window);
         let recent_history = &history[history.len().saturating_sub(window_size)..];
-        
+
         let avg = recent_history.iter().sum::<f64>() / recent_history.len() as f64;
 
         // Check if current value is within acceptable deviation
@@ -513,7 +525,10 @@ mod tests {
         // inf <= inf, so 50 and 1e9 were accepted after it.
         let mut sync = sync_with(config(0.5, 10, 5));
         assert_eq!(extend(&mut sync, &[f64::INFINITY]), vec![false]);
-        assert_eq!(extend(&mut sync, &[1.0, 1.0, 50.0]), vec![true, true, false]);
+        assert_eq!(
+            extend(&mut sync, &[1.0, 1.0, 50.0]),
+            vec![true, true, false]
+        );
     }
 
     #[test]
