@@ -87,3 +87,6 @@ rust_modules/**/*.so
 
 # Evidence logs referenced by assurance/evidence_manifest.json
 !assurance/evidence/*.log
+
+# Reviewer private keys must never be committed (see assurance/REVIEWER_KEYS.md)
+*.key

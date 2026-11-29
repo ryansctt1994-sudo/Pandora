@@ -41,12 +41,34 @@ What this is not:
     * Not key management. Generating, distributing, storing and rotating
       reviewers' private keys happens outside this module; a stolen private
       key is a stolen identity.
-    * Not persistent. State lives in memory; crash recovery is not handled.
+    * Persistence is optional. With state_path, the full gate state is
+      written atomically after every audited change -- in particular before
+      an operation runs -- and reloaded on start. Without it, state lives in
+      memory and a restart forgets used nonces. See "Persistence" below.
+
+Persistence (state_path):
+
+    * What is saved: every decision (request, state, assessment, approval,
+      permit, whether the permit was consumed, audit log), the set of used
+      nonces and permit ownership. Not saved: reviewers' keys, the policy
+      version, constraints and the clock, which come from the constructor.
+    * When: after every audit entry, before the call returns. execute()
+      saves EXECUTING with the permit consumed before running the operation.
+    * Recovery: a decision found in EXECUTING was interrupted mid-effect; it
+      becomes EXECUTION_FAILED ("effect unknown") and is never re-run.
+    * Refused on load (the gate will not start): a file for a different
+      policy version, a decision whose audit chain does not verify, or whose
+      state disagrees with its last audit entry.
+    * Integrity rests on file permissions (the file is created 0600). The
+      audit chains catch inconsistent edits, but anyone able to write the
+      file could rewrite it consistently.
 """
 
 import hashlib
 import json
 import math
+import os
+import tempfile
 import time
 import uuid
 from dataclasses import dataclass, field
@@ -108,6 +130,29 @@ class ActionRequest:
     requester: str
     policy_version: str
 
+    def to_dict(self) -> Dict[str, Any]:
+        return {"action_id": self.action_id, "action": self.action, "scope": list(self.scope),
+                "requester": self.requester, "policy_version": self.policy_version,
+                "digest": self.digest()}
+
+    @classmethod
+    def from_dict(cls, data: Any) -> "ActionRequest":
+        """Parse an exported request. The embedded digest must match, so a
+        reviewer is shown exactly the request they will be signing."""
+        if not isinstance(data, dict) or set(data) != {"action_id", "action", "scope", "requester",
+                                                       "policy_version", "digest"}:
+            raise ValueError("not an exported ActionRequest")
+        for name in ("action_id", "action", "requester", "policy_version", "digest"):
+            if not isinstance(data[name], str):
+                raise ValueError(f"{name} must be a string")
+        if not isinstance(data["scope"], list) or not all(isinstance(x, str) for x in data["scope"]):
+            raise ValueError("scope must be a list of strings")
+        request = cls(data["action_id"], data["action"], tuple(data["scope"]), data["requester"],
+                      data["policy_version"])
+        if request.digest() != data["digest"]:
+            raise ValueError("digest does not match the request's fields")
+        return request
+
     def digest(self) -> str:
         canonical = json.dumps(
             {
@@ -146,6 +191,34 @@ class ReviewerStatement:
     expires_at: float
     reason: str = ""
     signature: bytes = b""
+
+    def to_dict(self) -> Dict[str, Any]:
+        return {"verb": self.verb, "reviewer": self.reviewer, "request_digest": self.request_digest,
+                "policy_version": self.policy_version, "nonce": self.nonce,
+                "issued_at": self.issued_at, "expires_at": self.expires_at, "reason": self.reason,
+                "signature": self.signature.hex()}
+
+    @classmethod
+    def from_dict(cls, data: Any) -> "ReviewerStatement":
+        """Parse a statement file. Structure only; the gate checks the signature."""
+        fields = {"verb", "reviewer", "request_digest", "policy_version", "nonce", "issued_at",
+                  "expires_at", "reason", "signature"}
+        if not isinstance(data, dict) or set(data) != fields:
+            raise ValueError("not a ReviewerStatement")
+        for name in fields - {"issued_at", "expires_at"}:
+            if not isinstance(data[name], str):
+                raise ValueError(f"{name} must be a string")
+        for name in ("issued_at", "expires_at"):
+            value = data[name]
+            if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
+                raise ValueError(f"{name} must be a finite number")
+        try:
+            signature = bytes.fromhex(data["signature"])
+        except ValueError:
+            raise ValueError("signature must be hex") from None
+        return cls(data["verb"], data["reviewer"], data["request_digest"], data["policy_version"],
+                   data["nonce"], float(data["issued_at"]), float(data["expires_at"]), data["reason"],
+                   signature)
 
     def payload(self) -> bytes:
         """The exact bytes that are signed. Floats are encoded with repr(),
@@ -215,6 +288,7 @@ class AuthorizationGate:
         max_approval_ttl: float = 3600.0,
         permit_ttl: float = 300.0,
         clock: Callable[[], float] = time.time,
+        state_path: Optional[str] = None,
     ):
         if not isinstance(policy_version, str) or not policy_version:
             raise ValueError("policy_version must be a non-empty string")
@@ -238,6 +312,14 @@ class AuthorizationGate:
         self._decisions: Dict[str, _Decision] = {}
         self._used_nonces: set = set()
         self._permit_owner: Dict[str, str] = {}
+        self._state_path = state_path
+        if state_path is not None and os.path.exists(state_path):
+            self._load_state()
+            for decision in self._decisions.values():
+                if decision.state is S.EXECUTING:
+                    # Interrupted mid-effect: fail closed, never run it again.
+                    self._move(decision, S.EXECUTION_FAILED,
+                               "process stopped during execution; effect unknown")
 
     # ------------------------------------------------------------- read-only
     @property
@@ -532,6 +614,101 @@ class AuthorizationGate:
         t = to_state.value if to_state else None
         digest = self._entry_hash(seq, at, event, f, t, detail, prev)
         decision.audit.append(AuditEntry(seq, at, event, f, t, detail, prev, digest))
+        # Every state change is audited, so saving here persists each one
+        # before the public method returns (and, in execute, before the
+        # operation runs).
+        self._save_state()
+
+    # ------------------------------------------------------------ persistence
+    def _save_state(self) -> None:
+        if self._state_path is None:
+            return
+        state = {
+            "format": "pandora-gate-state/1",
+            "policy_version": self._policy_version,
+            "used_nonces": sorted(self._used_nonces),
+            "permit_owner": dict(sorted(self._permit_owner.items())),
+            "decisions": [self._decision_to_dict(d) for d in self._decisions.values()],
+        }
+        data = json.dumps(state, sort_keys=True, separators=(",", ":")).encode("utf-8")
+        directory = os.path.dirname(os.path.abspath(self._state_path))
+        fd, temporary = tempfile.mkstemp(dir=directory, prefix=".gate-state-")
+        try:
+            with os.fdopen(fd, "wb") as handle:
+                handle.write(data)
+                handle.flush()
+                os.fsync(handle.fileno())
+            os.chmod(temporary, 0o600)
+            os.replace(temporary, self._state_path)
+        except BaseException:
+            if os.path.exists(temporary):
+                os.unlink(temporary)
+            raise
+        dir_fd = os.open(directory, os.O_RDONLY)
+        try:
+            os.fsync(dir_fd)
+        finally:
+            os.close(dir_fd)
+
+    @staticmethod
+    def _decision_to_dict(decision: _Decision) -> Dict[str, Any]:
+        assessment = decision.assessment
+        return {
+            "request": decision.request.to_dict(),
+            "state": decision.state.value,
+            "assessment": None if assessment is None else {
+                "status": assessment.status.name, "score": assessment.score,
+                "concerns": list(assessment.concerns), "recommendations": list(assessment.recommendations),
+                "requires_human_review": assessment.requires_human_review,
+                "review_reason": assessment.review_reason},
+            "approval": None if decision.approval is None else decision.approval.to_dict(),
+            "permit": None if decision.permit is None else {
+                "permit_id": decision.permit.permit_id, "request_digest": decision.permit.request_digest,
+                "expires_at": decision.permit.expires_at},
+            "permit_consumed": decision.permit_consumed,
+            "audit": [[e.seq, e.at, e.event, e.from_state, e.to_state, e.detail, e.prev_hash, e.hash]
+                      for e in decision.audit],
+        }
+
+    def _load_state(self) -> None:
+        """Rebuild state from state_path, refusing anything inconsistent."""
+        try:
+            with open(self._state_path, "rb") as handle:
+                state = json.loads(handle.read().decode("utf-8"))
+            if not isinstance(state, dict) or state.get("format") != "pandora-gate-state/1":
+                raise ValueError("unknown state format")
+            if state.get("policy_version") != self._policy_version:
+                raise ValueError(f"state is for policy {state.get('policy_version')!r}, "
+                                 f"gate is {self._policy_version!r}")
+            for item in state["decisions"]:
+                decision = _Decision(request=ActionRequest.from_dict(item["request"]),
+                                     state=DecisionState(item["state"]))
+                if item["assessment"] is not None:
+                    a = item["assessment"]
+                    decision.assessment = EthicalAssessment(
+                        EthicalStatus[a["status"]], a["score"], a["concerns"], a["recommendations"],
+                        a["requires_human_review"], a["review_reason"])
+                if item["approval"] is not None:
+                    decision.approval = ReviewerStatement.from_dict(item["approval"])
+                if item["permit"] is not None:
+                    p = item["permit"]
+                    decision.permit = ExecutionPermit(p["permit_id"], p["request_digest"], p["expires_at"])
+                decision.permit_consumed = bool(item["permit_consumed"])
+                decision.audit = [AuditEntry(*entry) for entry in item["audit"]]
+                action_id = decision.request.action_id
+                if action_id in self._decisions:
+                    raise ValueError(f"duplicate decision {action_id!r}")
+                self._decisions[action_id] = decision
+                if not self.verify_audit(action_id):
+                    raise ValueError(f"audit chain for {action_id!r} does not verify")
+                last_state = next((e.to_state for e in reversed(decision.audit) if e.to_state), None)
+                if last_state != decision.state.value:
+                    raise ValueError(f"state of {action_id!r} disagrees with its audit log")
+            self._used_nonces = set(state["used_nonces"])
+            self._permit_owner = dict(state["permit_owner"])
+        except (OSError, ValueError, KeyError, TypeError, AttributeError, IndexError) as error:
+            self._decisions, self._used_nonces, self._permit_owner = {}, set(), {}
+            raise ValueError(f"refusing to load gate state from {self._state_path}: {error}") from None
 
     @staticmethod
     def _entry_hash(seq, at, event, from_state, to_state, detail, prev) -> str:

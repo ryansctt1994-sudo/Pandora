@@ -557,6 +557,42 @@
    "findings": [
     "PAN-011"
    ]
+  },
+  {
+   "id": "INV-KEY-1",
+   "component": "governed/reviewer.py",
+   "statement": "A reviewer's private key is generated and used only by the reviewer tool, in its own process; it is encrypted at rest by default, never overwritten, and signing requires the reviewer to confirm the request digest.",
+   "evidence": [
+    {
+     "kind": "unit",
+     "ref": "tests/test_reviewer_tool.py (12 tests; signing runs in a subprocess, the gate loads only .pub files)"
+    }
+   ],
+   "status": "enforced by the tool; storage and handling on the reviewer's machine are procedural (assurance/REVIEWER_KEYS.md)",
+   "findings": [
+    "PAN-038"
+   ]
+  },
+  {
+   "id": "INV-AUTH-PERSIST",
+   "component": "ethics/authorization.py",
+   "statement": "With state_path, every audited change is saved before the call returns (and before an operation runs); after a restart, used nonces stay used, consumed permits stay consumed, and a decision interrupted mid-operation is EXECUTION_FAILED, never re-run. A state file that is inconsistent, unparseable or for another policy version stops the gate from starting.",
+   "evidence": [
+    {
+     "kind": "red_green",
+     "ref": "tests/test_gate_persistence.py (10; includes a child process hard-killed mid-operation)"
+    },
+    {
+     "kind": "mutation",
+     "ref": "nonces not persisted, EXECUTING not failed on recovery, state/audit consistency unchecked: all killed"
+    },
+    {
+     "kind": "red_green",
+     "ref": "examples/governed_file_change.py step 7: replay after restart refused"
+    }
+   ],
+   "status": "candidate (integrity of the state file rests on its 0600 permissions)",
+   "findings": []
   }
  ]
 }
