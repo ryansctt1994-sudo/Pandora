@@ -59,7 +59,17 @@ class Kernel:
         
     def create_process(self, name: str, memory: int = 10, 
                       priority: int = 0, ai_assisted: bool = False) -> Process:
-        """Create a new process"""
+        """Create a new process.
+
+        Raises TypeError for a non-integer ``memory`` (bool included), ValueError
+        for a non-positive one, and MemoryError when it does not fit in the free
+        memory. Validation runs before any accounting, so a rejected request
+        leaves ``memory_used`` untouched.
+        """
+        if isinstance(memory, bool) or not isinstance(memory, int):
+            raise TypeError(f"memory must be an int, got {type(memory).__name__}")
+        if memory < 1:
+            raise ValueError(f"memory must be at least 1MB, got {memory}")
         if self.memory_used + memory > self.memory_total:
             raise MemoryError("Not enough memory to create process")
             

@@ -13,9 +13,13 @@ References:
     - Kant, I. (1785). Groundwork of the Metaphysics of Morals
 """
 
+import logging
+import math
 from typing import Dict, List, Optional, Tuple, Any, Callable
 from dataclasses import dataclass, field
 from enum import Enum
+
+logger = logging.getLogger(__name__)
 
 
 class EthicalStatus(Enum):
@@ -409,7 +413,11 @@ class HumanOversightHook:
             assessment: Current ethical assessment
             
         Returns:
-            True if review was requested successfully
+            True only if at least one callback is registered and every
+            registered callback accepted the request. False means no reviewer
+            was reliably notified; the request stays in the history with
+            status "undelivered" or "delivery_failed" so it can be retried or
+            escalated. A failed notification is never reported as success.
         """
         review_request = {
             "action": action,
@@ -417,16 +425,25 @@ class HumanOversightHook:
             "assessment": assessment,
             "status": "pending"
         }
-        
+
         self._review_history.append(review_request)
-        
+
+        if not self._review_callbacks:
+            review_request["status"] = "undelivered"
+            logger.warning("Human review requested for %r but no reviewer is registered", action)
+            return False
+
+        delivered = True
         for callback in self._review_callbacks:
             try:
                 callback(review_request)
             except Exception:
-                pass  # Log error in production
-                
-        return True
+                delivered = False
+                logger.exception("Human review notification failed for %r", action)
+
+        if not delivered:
+            review_request["status"] = "delivery_failed"
+        return delivered
         
     def check_requires_oversight(
         self,
@@ -444,7 +461,17 @@ class HumanOversightHook:
             Tuple of (requires_oversight, reason)
         """
         high_risk_indicators = high_risk_indicators or []
-        
+
+        # Fail closed: a NaN, infinite, or non-numeric score makes every
+        # comparison below false, which would otherwise fall through to
+        # "acceptable for automatic processing".
+        if (
+            isinstance(score, bool)
+            or not isinstance(score, (int, float))
+            or not math.isfinite(score)
+        ):
+            return True, f"Non-finite or non-numeric ethical score {score!r}; failing closed"
+
         # Automatic approval
         if score >= self.auto_approve_threshold and not high_risk_indicators:
             return False, "Score above auto-approval threshold"
@@ -524,10 +551,29 @@ class EthicalConstraintEnforcer:
         concerns = []
         recommendations = []
         component_scores = {}
-        
+
         expected_outcomes = expected_outcomes or {}
         affected_resources = affected_resources or {}
-        
+
+        # Fail closed on malformed numeric input. An infinite or NaN outcome
+        # would otherwise skew the score into an unreviewed approval or
+        # an inconsistent REJECTED-without-review state.
+        bad_outcomes = sorted(
+            party for party, value in expected_outcomes.items()
+            if isinstance(value, bool)
+            or not isinstance(value, (int, float))
+            or not math.isfinite(value)
+        )
+        if bad_outcomes:
+            return EthicalAssessment(
+                status=EthicalStatus.REJECTED,
+                score=0.0,
+                concerns=[f"Non-finite or non-numeric expected outcome for {party}" for party in bad_outcomes],
+                recommendations=["Provide finite numeric expected outcomes; re-assess before acting"],
+                requires_human_review=True,
+                review_reason="Malformed input; failing closed",
+            )
+
         # 1. Reciprocity check
         avg_benefit = sum(expected_outcomes.values()) / max(1, len(expected_outcomes))
         for party in context.affected_parties:

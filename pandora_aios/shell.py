@@ -108,13 +108,17 @@ class Shell:
             return
             
         name = args[0]
-        memory = int(args[1]) if len(args) > 1 else 10
+        try:
+            memory = int(args[1]) if len(args) > 1 else 10
+        except ValueError:
+            print(f"Failed to create process: memory must be an integer, got {args[1]!r}")
+            return
         ai_assisted = len(args) > 2 and args[2].lower() == "ai"
-        
+
         try:
             process = self.kernel.create_process(name, memory, ai_assisted=ai_assisted)
             print(f"Process created: {process.pid} ({name})")
-        except MemoryError as e:
+        except (MemoryError, ValueError, TypeError) as e:
             print(f"Failed to create process: {e}")
             
     def cmd_kill_process(self, args):
