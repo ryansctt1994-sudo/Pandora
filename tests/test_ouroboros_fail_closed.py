@@ -113,5 +113,51 @@ class TestBlocksFailClosed(unittest.TestCase):
             self.assertTrue(math.isfinite(stats[key]), f"{key}={stats[key]}")
 
 
+
+def reference_hash_v2(index, timestamp, data, previous_hash, ergotropy):
+    """Independent implementation of the version 2 block hash, written from
+    the specification in rust_modules/ouroboros_sync/src/lib.rs."""
+    import hashlib
+    import struct
+    digest = hashlib.sha256(b"pandora/aethel-block\x00\x02")
+    digest.update(struct.pack(">Q", index))
+    digest.update(struct.pack(">d", timestamp))
+    digest.update(struct.pack(">d", ergotropy))
+    for field in (data, previous_hash):
+        encoded = field.encode("utf-8")
+        digest.update(struct.pack(">Q", len(encoded)))
+        digest.update(encoded)
+    return digest.hexdigest()
+
+
+class TestHashEncodingV2(unittest.TestCase):
+    def setUp(self):
+        _require_native(self)
+
+    def test_boundary_shift_no_longer_collides(self):
+        """Regression (PAN-017): version 1 hashed these identically, so an
+        altered block still verified."""
+        a = ouroboros_sync.AethelBlock(0, 1.5, "5x", "0", 1.0)
+        b = ouroboros_sync.AethelBlock(0, 1.55, "x", "0", 1.0)
+        self.assertNotEqual(a.hash, b.hash)
+        a.timestamp, a.data = 1.55, "x"
+        self.assertFalse(a.verify_hash())
+
+    def test_matches_independent_reference(self):
+        import random
+        rng = random.Random(17)
+        alphabet = "ab5x.0Æ✓ \n"
+        for _ in range(200):
+            fields = (rng.randrange(2 ** 64), rng.uniform(-1e12, 1e12),
+                      "".join(rng.choice(alphabet) for _ in range(rng.randint(0, 12))),
+                      "".join(rng.choice("0123456789abcdef") for _ in range(rng.choice([0, 1, 64]))),
+                      rng.uniform(-10, 10))
+            with self.subTest(fields=fields):
+                self.assertEqual(ouroboros_sync.AethelBlock(*fields).hash, reference_hash_v2(*fields))
+
+    def test_known_vector(self):
+        block = ouroboros_sync.AethelBlock(0, 1000.0, "genesis", "0", 0.8)
+        self.assertEqual(block.hash, "cf11034fd59c2f4275100eed3816002c58fc527fda0e52f14962b128aabd8f65")
+
 if __name__ == "__main__":
     unittest.main()

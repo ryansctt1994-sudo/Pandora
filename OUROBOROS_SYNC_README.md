@@ -277,6 +277,7 @@ The Rust implementation provides significant performance benefits:
 ## Security Considerations
 
 1. **Cryptographic Hashing**: Uses SHA-256 for block integrity
+   Block hash, version 2: SHA-256 over the tag `pandora/aethel-block\x00\x02`, then `index` (u64, big-endian), `timestamp` and `ergotropy` (IEEE-754 bits, big-endian), then `data` and `previous_hash`, each as a u64 big-endian byte length followed by UTF-8 bytes. Version 1 concatenated display strings with no delimiter, so two different blocks could share a hash; version 1 hashes are not accepted.
 2. **Chain Validation**: Prevents block insertion or tampering
 3. **Ergotropy Validation**: Prevents low-quality blocks
 4. **Stability Checks**: Prevents manipulation through sudden changes

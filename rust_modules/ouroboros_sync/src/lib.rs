@@ -4,6 +4,9 @@ use pyo3::types::PyDict;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
+/// Domain separation tag for block hashes; the trailing byte is the version.
+const HASH_DOMAIN_V2: &[u8] = b"pandora/aethel-block\x00\x02";
+
 /// Represents a block from Æthel Forge
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[pyclass(from_py_object)]
@@ -45,13 +48,23 @@ impl AethelBlock {
     }
 
     /// Calculate the hash of the block
+    ///
+    /// Version 2 encoding: a domain tag, then each field in a fixed order with
+    /// fixed-width numbers and length-prefixed strings, so two different blocks
+    /// can never share a preimage. Version 1 concatenated the fields' display
+    /// strings with no delimiter, so (timestamp 1.5, data "5x") and
+    /// (timestamp 1.55, data "x") hashed identically and an altered block
+    /// still verified.
     pub fn calculate_hash(&self) -> String {
-        let data = format!(
-            "{}{}{}{}{}",
-            self.index, self.timestamp, self.data, self.previous_hash, self.ergotropy
-        );
         let mut hasher = Sha256::new();
-        hasher.update(data.as_bytes());
+        hasher.update(HASH_DOMAIN_V2);
+        hasher.update(self.index.to_be_bytes());
+        hasher.update(self.timestamp.to_bits().to_be_bytes());
+        hasher.update(self.ergotropy.to_bits().to_be_bytes());
+        for field in [&self.data, &self.previous_hash] {
+            hasher.update((field.len() as u64).to_be_bytes());
+            hasher.update(field.as_bytes());
+        }
         format!("{:x}", hasher.finalize())
     }
 
@@ -194,10 +207,13 @@ impl OuroborosSync {
         // Check 1b: ergotropy must be finite. An infinite value passes the
         // threshold and then makes every later stability deviation inf <= inf,
         // so one such block would disable the stability check for the chain.
-        if !block.ergotropy.is_finite() {
+        if !block.ergotropy.is_finite() || !block.timestamp.is_finite() {
             return ValidationResult {
                 valid: false,
-                reason: format!("Ergotropy must be finite, got {}", block.ergotropy),
+                reason: format!(
+                    "Ergotropy and timestamp must be finite, got {} and {}",
+                    block.ergotropy, block.timestamp
+                ),
                 ergotropy_check: false,
                 stability_check: false,
                 hash_check,
@@ -537,6 +553,42 @@ mod tests {
         let mut block = AethelBlock::new(0, 1.0, "data".into(), "0".into(), 1.0);
         block.ergotropy = 100.0;
         assert!(!sync.validate_block(&block).hash_check);
+    }
+
+    #[test]
+    fn shifted_field_boundaries_hash_differently() {
+        // Regression: version 1 hashed these two blocks identically.
+        let a = AethelBlock::new(0, 1.5, "5x".into(), "0".into(), 1.0);
+        let b = AethelBlock::new(0, 1.55, "x".into(), "0".into(), 1.0);
+        assert_ne!(a.hash, b.hash);
+        let c = AethelBlock::new(1, 2.0, "ab".into(), "c".into(), 1.0);
+        let d = AethelBlock::new(1, 2.0, "a".into(), "bc".into(), 1.0);
+        assert_ne!(c.hash, d.hash, "data/previous_hash boundary must matter");
+        let mut tampered = a.clone();
+        tampered.timestamp = 1.55;
+        tampered.data = "x".into();
+        assert!(!tampered.verify_hash());
+    }
+
+    #[test]
+    fn hash_is_stable_for_a_known_block() {
+        // Pins the version 2 encoding; changing it changes every block hash.
+        // Value cross-checked against an independent Python implementation
+        // (tests/test_ouroboros_fail_closed.py::TestHashEncodingV2).
+        let block = AethelBlock::new(0, 1000.0, "genesis".into(), "0".into(), 0.8);
+        assert_eq!(
+            block.hash,
+            "cf11034fd59c2f4275100eed3816002c58fc527fda0e52f14962b128aabd8f65"
+        );
+    }
+
+    #[test]
+    fn non_finite_timestamp_is_rejected() {
+        let mut sync = sync_with(config(0.5, 10, 5));
+        for bad in [f64::NAN, f64::INFINITY] {
+            let block = AethelBlock::new(0, bad, "x".into(), "0".into(), 1.0);
+            assert!(!sync.validate_block(&block).valid);
+        }
     }
 
     #[test]
