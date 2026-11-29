@@ -1,0 +1,24 @@
+{
+ "artifact": "ouroboros_sync.so",
+ "sha256": "ee85dac41ed2c75fbd5dee440b1ac7eab60c69fcf1b5d927646bb4c402c8055a",
+ "built_from": {
+  "rust_modules/ouroboros_sync/src/lib.rs": "59f8829df5249c9839f0950f566afa04ec09ecad53ede3c9fe1dd9d417408da2",
+  "rust_modules/ouroboros_sync/Cargo.toml": "5f9d6198954f7ef94f720687449e79565cec56acf87880697da74e865264639c",
+  "rust_modules/ouroboros_sync/Cargo.lock": "32743b6b9a87b30e076cdc15c5195441fd5ad1b88421ffc338305050a8f651d6"
+ },
+ "recipe": "cd rust_modules/ouroboros_sync && cargo clean && cd ../.. && bash build_ouroboros_sync.sh",
+ "toolchain": {
+  "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+  "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+  "target": "x86_64-unknown-linux-gnu",
+  "CARGO_HOME": "/root/.cargo"
+ },
+ "python_abi": "CPython stable ABI (abi3), Python 3.10 or newer; tested on 3.11.18, 3.12.3, 3.13.18",
+ "requires": "Linux x86_64, glibc 2.34 or newer (newest symbol version: GLIBC_2.34)",
+ "reproducibility": "Three clean builds on the build machine produced identical bytes. The binary embeds the cargo registry path (/root/.cargo/registry/...), so a byte-identical rebuild elsewhere needs the same toolchain, Cargo.lock and CARGO_HOME. Not yet reproduced on another machine.",
+ "verification": "CI runs the native regression tests against this committed file before rebuilding from source.",
+ "replaces": {
+  "sha256": "cb20f34f5bd105ae7ff142b22eb12df9dc133941a7a8ed1a8b566f37cf67d832",
+  "note": "built with rustc 1.93.0 and pyo3 0.20.3; predated PAN-014/015/017 fixes; no recipe"
+ }
+}

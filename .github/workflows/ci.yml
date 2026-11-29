@@ -35,6 +35,15 @@ jobs:
         # compiles, but the later definition silently replaces the earlier one.
         run: git ls-files -z '*.py' | xargs -0 python .github/scripts/check_duplicate_definitions.py
 
+      - name: Test the committed ouroboros_sync.so
+        # This binary is what users without a Rust toolchain get. Its native
+        # regression tests must pass before CI replaces it with a fresh build,
+        # so a stale or vulnerable committed binary fails CI. Standard library
+        # only: no dependencies are installed yet.
+        env:
+          PANDORA_REQUIRE_NATIVE: "1"
+        run: python -m unittest -q tests.test_ouroboros_fail_closed test_ouroboros_sync
+
       - name: Build ouroboros_sync from rust_modules/
         # The tests then run against this build of the Rust source instead of
         # the committed ouroboros_sync.so (which needs Python 3.12+).

@@ -24,12 +24,14 @@ python assurance/mutation_campaign.py         # seeded defects
 python assurance/collect_evidence.py          # all of the above and more, with a manifest
 ```
 
-**Rebuild before running the tests.** Run against the committed
-`ouroboros_sync.so` without rebuilding, and 4 tests in
-`tests/test_ouroboros_fail_closed.py` fail. That is intended: the binary
-predates the native fixes (PAN-019), and the tests report it. The build script
-overwrites the tracked `.so`, so run `git checkout -- ouroboros_sync.so`
-before committing. `collect_evidence.py` restores it for you.
+**The committed `ouroboros_sync.so` is current.** It is built from the
+tracked source and `Cargo.lock` with the recipe in
+`native_binary_provenance.json`, and CI runs the native regression tests
+against it before rebuilding. The build script overwrites the tracked
+`.so`, so run `git checkout -- ouroboros_sync.so` before committing,
+unless you mean to update it. To update it, follow the recipe and refresh
+the provenance record. `collect_evidence.py` restores the tracked file for
+you.
 
 ## How strong is this evidence?
 

@@ -37,6 +37,7 @@ HASHED_SOURCES = [
     "pandora_aios/kernel.py", "pandora_aios/shell.py", "ethics/formal_constraints.py",
     "ethics/authorization.py", "ethics/core_principles.py", "formal/authorization_bmc.py",
     "rust_modules/ouroboros_sync/src/lib.rs", "rust_modules/ouroboros_sync/Cargo.toml",
+    "rust_modules/ouroboros_sync/Cargo.lock", "assurance/native_binary_provenance.json",
     "startup/safe_mode.py", "startup/pandora_launcher.py", "wsl_access_terminal.py",
     "automerge_script.py", "universal_compatibility.py", "ouroboros_sync.so",
     "assurance/invariants.json", "assurance/findings.json",
@@ -107,10 +108,9 @@ def main(argv):
         steps.append(step("static_duplicate_definitions",
                           "git ls-files -z '*.py' | xargs -0 python3 .github/scripts/check_duplicate_definitions.py",
                           shell=True))
-        # Against the committed binary, which predates the native fix: the 4
-        # native regression tests are expected to fail here.
+        # Against the committed binary, before the native build replaces it.
         steps.append(step("pytest_committed_native_binary", [py, "-m", "pytest", "-q", "-rs", "-p", "no:cacheprovider"],
-                          expected=1, env={"PANDORA_REQUIRE_NATIVE": "1"}))
+                          env={"PANDORA_REQUIRE_NATIVE": "1"}))
         steps.append(step("cargo_fmt_check", ["cargo", "fmt", "--check"], cwd=RUST))
         steps.append(step("cargo_check", ["cargo", "check"], cwd=RUST))
         steps.append(step("cargo_clippy", ["cargo", "clippy", "--all-targets", "--", "-D", "warnings"], cwd=RUST))
@@ -178,8 +178,8 @@ def main(argv):
             "committed_sha256": committed_native_sha,
             "fresh_build_sha256": built_native_sha,
             "bit_identical": committed_native_sha == built_native_sha,
-            "note": "The committed binary was built with rustc 1.93.0 and pyo3 0.20.3 (strings in the "
-                    "binary) and predates the native fixes. No recipe reproduces it.",
+            "note": "Provenance and recipe: assurance/native_binary_provenance.json. bit_identical is "
+                    "expected only with the same toolchain and CARGO_HOME.",
         },
         "steps": steps,
         "all_steps_as_expected": all(s["as_expected"] for s in steps),
