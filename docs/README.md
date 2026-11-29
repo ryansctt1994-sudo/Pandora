@@ -14,6 +14,10 @@ today; for that, see [`../assurance/IMPLEMENTED_ARCHITECTURE.md`](../assurance/I
 - [LOLD_SESSION_GUIDE.md](LOLD_SESSION_GUIDE.md): a method for AI-assisted development sessions
 - [`notes/`](notes/), [`ELPIS_transcript/`](ELPIS_transcript/), [gemini_script_content.md](gemini_script_content.md): research notes and transcripts
 
+## Design reviews
+
+- [design/quantum-state-semantics.md](design/quantum-state-semantics.md): why gates in the quantum simulators do not affect measurement (two separate state models), and a proposed single-state design. Proposed, not implemented.
+
 ## Guides for individual components
 
 - [QUICKSTART.md](QUICKSTART.md), [LAUNCHER_README.md](LAUNCHER_README.md): the launchers

@@ -92,7 +92,7 @@ Properties the tests and checks demonstrate:
 | `ethics/formal_constraints.py` | Ethical scoring of proposed actions | Advisory, with validated inputs |
 | `pandora_aios/` (`main.py`) | A toy operating system: processes, memory and files in memory, with a shell | Educational simulation |
 | `rust_modules/ouroboros_sync` | A Rust hash-chain ledger with a stability rule, used from Python | Working; single process, not distributed consensus |
-| `quantum_*`, `quantum_profiles/` | Quantum-processor simulations on numpy | Classical simulation for experiments |
+| `quantum_*`, `quantum_profiles/` | Quantum-processor simulations on numpy | Classical simulation for experiments. Gates and measurement currently use separate state models ([design review](docs/design/quantum-state-semantics.md)). |
 | `geometric_learning/`, `benchmarks/` | Numerical optimizers and attention masks | Working, with tests |
 | `security/` | Firewall and antivirus prototypes | **Disabled.** They changed host firewalls unsafely. |
 | `startup/`, launchers | Boot chain and menus | The boot chain works; the orchestrator is a stub |
