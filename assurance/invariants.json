@@ -572,6 +572,27 @@
    "findings": [
     "PAN-038"
    ]
+  },
+  {
+   "id": "INV-AUTH-PERSIST",
+   "component": "ethics/authorization.py",
+   "statement": "With state_path, every audited change is saved before the call returns (and before an operation runs); after a restart, used nonces stay used, consumed permits stay consumed, and a decision interrupted mid-operation is EXECUTION_FAILED, never re-run. A state file that is inconsistent, unparseable or for another policy version stops the gate from starting.",
+   "evidence": [
+    {
+     "kind": "red_green",
+     "ref": "tests/test_gate_persistence.py (10; includes a child process hard-killed mid-operation)"
+    },
+    {
+     "kind": "mutation",
+     "ref": "nonces not persisted, EXECUTING not failed on recovery, state/audit consistency unchecked: all killed"
+    },
+    {
+     "kind": "red_green",
+     "ref": "examples/governed_file_change.py step 7: replay after restart refused"
+    }
+   ],
+   "status": "candidate (integrity of the state file rests on its 0600 permissions)",
+   "findings": []
   }
  ]
 }

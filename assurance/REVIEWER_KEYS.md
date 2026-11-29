@@ -89,7 +89,7 @@ statements for the old version become useless.
 - **Hardware keys:** no smartcards or HSMs. The private key is a file
   protected by a passphrase.
 - **Quorum:** no multi-reviewer approval. One reviewer's approval is enough.
-- **State across restarts:** the gate does not persist decisions or used
-  nonces. Until roadmap step 2 lands, a restarted gate does not remember used
-  nonces. Bumping the policy version on every restart closes that replay
-  window.
+- **State across restarts:** construct the gate with `state_path=` so used
+  nonces survive a restart. Without it, a restarted gate forgets them, and
+  bumping the policy version on every restart is the only protection
+  against replay.

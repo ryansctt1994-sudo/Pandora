@@ -104,6 +104,16 @@ All notable changes. Finding IDs (`PAN-*`) refer to
   out-of-band fingerprint registration, signing, rotation, revocation and
   compromise.
 
+### Gate persistence (roadmap step 2)
+
+- **`AuthorizationGate(state_path=...)`:** atomic, `0600`, saved after every
+  audited change and before any operation runs. A restart keeps used nonces,
+  pending decisions and consumed permits.
+- **Crash recovery fails closed:** a decision interrupted mid-operation becomes
+  `EXECUTION_FAILED` ("effect unknown"). Inconsistent or foreign state files
+  stop the gate from starting.
+- **The experiment adds a restart step:** 23 checks.
+
 ### Still open
 
 - **HD-4:** the WSL terminal has no TLS.

@@ -11,8 +11,8 @@ effect is confirmed; and the decision is recorded in a hash-chained ledger.
 
 Then it tries to break each step: acting before approval, self-approval,
 replaying an approval, approving one content and supplying another,
-reusing a permit, escaping the root (".." and a symlink), and tampering
-with or truncating the ledger. Every check is printed; the exit status is
+reusing a permit, escaping the root (".." and a symlink), tampering
+with or truncating the ledger, and replaying a used nonce after a restart. Every check is printed; the exit status is
 0 only if every expected outcome held. Nothing outside a temporary
 directory is touched.
 
@@ -36,7 +36,8 @@ sys.path.insert(0, ROOT)
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey  # noqa: E402
 
 from ethics.authorization import (  # noqa: E402
-    AuthorizationError, AuthorizationGate, DecisionState as S, ReviewerStatement, sign_statement,
+    ActionRequest, AuthorizationError, AuthorizationGate, DecisionState as S, ReviewerStatement,
+    sign_statement,
 )
 from governed.file_executor import ExecutorError, FileChange, ProtectedFileExecutor  # noqa: E402
 from governed.ledger import EvidenceLedger  # noqa: E402
@@ -55,7 +56,9 @@ class Experiment:
         os.makedirs(self.outside)
         self.ledger = EvidenceLedger(os.path.join(workdir, "ledger.jsonl"))
         self.reviewer_key = Ed25519PrivateKey.generate()          # held by the human reviewer
-        self.gate = AuthorizationGate(POLICY, {"reviewer": self.reviewer_key.public_key()})
+        self.state_path = os.path.join(workdir, "gate-state.json")
+        self.gate = AuthorizationGate(POLICY, {"reviewer": self.reviewer_key.public_key()},
+                                      state_path=self.state_path)
         self.executor = ProtectedFileExecutor(self.root, label="protected")
         self.agent = PandoraSelfLearningAgent(self.gate, name="pandora-agent")
         self.agent.oversight.register_callback(lambda request: None)  # a reviewer inbox
@@ -168,6 +171,19 @@ class Experiment:
             handle.write(first)
         self.check("tail truncation is detected given the last head",
                    not truncated.verify(expected_head=newest)[0])
+
+        print("7. Restart: a fresh gate loads the persisted state")
+        restarted = AuthorizationGate(POLICY, {"reviewer": self.reviewer_key.public_key()},
+                                      state_path=self.state_path)
+        self.check("completed change is still recorded as confirmed",
+                   restarted.state("change-1") is S.EFFECT_CONFIRMED)
+        restarted.propose(ActionRequest("change-4", change.action(), ("file:protected/config/settings.json",),
+                                        "pandora-agent", POLICY))
+        replay = sign_statement(self.reviewer_key, "approve", "reviewer", restarted.request("change-4"),
+                                POLICY, approval.nonce, time.time() - 1, time.time() + 300)
+        restarted.submit_assessment("change-4", self.gate._decisions["change-2"].assessment)
+        self.refused("a nonce used before the restart is refused after it",
+                     lambda: restarted.approve("change-4", replay))
 
         return all(c["passed"] for c in self.checks)
 
