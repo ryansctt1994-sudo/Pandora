@@ -1,0 +1,63 @@
+# Changelog
+
+All notable changes. Finding IDs (`PAN-*`) refer to
+`assurance/findings.json`, which records the evidence for each.
+
+## Unreleased: branch `ccr-1522613d-bocrc6` (pull request #8)
+
+### Security and authority
+
+- **`wsl_access_terminal.py`** (PAN-024 to PAN-026)
+  - Binds 127.0.0.1 by default. Other hosts print a warning.
+  - The auth token is no longer written to the world-readable `/tmp` log.
+  - The log is opened `0600` with `O_NOFOLLOW`.
+  - Pre-authentication messages are capped at 16 MiB.
+  - Frames are read completely.
+  - Tokens are compared in constant time.
+- **`automerge_script.py`** (PAN-027): no longer merges to `main` or pushes.
+- **`ethics/formal_constraints.py`** (PAN-002 to PAN-004, PAN-007 to PAN-010)
+  - Non-finite and out-of-range inputs and parameters fail closed to
+    `REJECTED` with mandatory review.
+  - Scores are bounded to [0, 1].
+  - Review delivery is recorded per reviewer, and the success status is
+    renamed `pending` to `notified`.
+- **`universal_compatibility.py`** (PAN-028): package names are validated and
+  installed without a shell.
+- **New `ethics/authorization.py`** (PAN-011): candidate fail-closed decision
+  state machine, **not wired into any execution path**.
+- **`ethics/core_principles.py`** (PAN-012): `check_action` is declared
+  advisory only. Its behavior is unchanged.
+
+### Correctness and reliability
+
+- **`pandora_aios/kernel.py`** (PAN-001, PAN-005, PAN-006): memory is
+  validated, allocation is atomic under a lock, and PIDs are unique.
+- **`rust_modules/ouroboros_sync`** (PAN-014 to PAN-016): non-finite ergotropy,
+  check-disabling configurations and index wrap-around are rejected.
+- **`startup/`** (PAN-022, PAN-023): the launcher imports correctly from
+  `startup/`, and safe mode exits instead of busy-looping without a terminal.
+
+### Dependencies and build
+
+- **pyo3 0.20 to 0.30** (PAN-018): clears RUSTSEC-2025-0020 and
+  RUSTSEC-2026-0177. CI no longer needs `PYO3_USE_ABI3_FORWARD_COMPATIBILITY`.
+- **Rust formatting and linting:** `cargo fmt` applied, and
+  `clippy -D warnings` is clean.
+- **CI requires the native tests:** it sets `PANDORA_REQUIRE_NATIVE=1`, so
+  they fail rather than skip if the built module does not import.
+
+### Assurance
+
+- **Rust unit tests:** 8 added, where there were 0.
+- **Python tests:** 9 new files, 110 new tests in all. The suite went from
+  149 to 259 passing (1 skipped, as before).
+- **`formal/authorization_bmc.py`:** bounded model check of the candidate
+  gate, with no violation to depth 10.
+- **`assurance/`:** findings register, invariant registry, implemented
+  architecture map, static inventory, mutation campaign and evidence manifest.
+
+### Not changed, needs a decision
+
+Hash preimage ambiguity (PAN-017), the stale committed `ouroboros_sync.so`
+(PAN-019), wiring in the authorization gate, and the other decisions `HD-1`
+to `HD-10` in `assurance/findings.json`.

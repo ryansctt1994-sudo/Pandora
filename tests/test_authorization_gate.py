@@ -273,6 +273,17 @@ class TestRevocation(GateTestCase):
             self.gate.execute(request.action_id, permit, self.op)
         self.assertEqual(self.effects, [])
 
+    def test_only_reviewers_reject(self):
+        """Rejection is reviewer-only too: an agent must not be able to block
+        (or terminally reject) a decision it does not review."""
+        request = self.to_review()
+        for who in ("agent", "mallory", ""):
+            with self.subTest(who=who), self.assertRaises(AuthorizationError):
+                self.gate.reject(request.action_id, who, "not mine to reject")
+        self.assertEqual(self.gate.state(request.action_id), S.REVIEW_PENDING)
+        self.gate.reject(request.action_id, "alice", "reviewer decision")  # control
+        self.assertEqual(self.gate.state(request.action_id), S.REJECTED)
+
     def test_only_reviewers_revoke(self):
         request, _ = self.to_authorized()
         with self.assertRaises(AuthorizationError):
