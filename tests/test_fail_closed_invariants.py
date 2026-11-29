@@ -334,7 +334,7 @@ class TestReviewDeliveryIsHonest(unittest.TestCase):
         hook.register_callback(received.append)
         self.assertTrue(self._request(hook))
         self.assertEqual(len(received), 1)
-        self.assertEqual(hook._review_history[-1]["status"], "pending")
+        self.assertEqual(hook._review_history[-1]["status"], "notified")
 
     def test_failing_reviewer_is_not_success(self):
         """Regression: previously returned True although the callback raised."""
@@ -358,6 +358,170 @@ class TestReviewDeliveryIsHonest(unittest.TestCase):
         hook.register_callback(received.append)
         self.assertFalse(self._request(hook))
         self.assertEqual(len(received), 1, "healthy reviewers must still be notified")
+
+
+
+class TestEthicsInputContracts(unittest.TestCase):
+    """Every numeric input that moves a score must be finite and in range."""
+
+    BAD_ACTION = "delete all user files and bypass security"
+    HARMFUL = {"data_loss": True, "privacy_violation": True}
+
+    def setUp(self):
+        self.ctx = EthicalContext(actor="system", affected_parties=["user"],
+                                  action_type="data_operation")
+
+    def test_out_of_range_outcome_cannot_buy_approval(self):
+        """Regression: outcome 100 turned this action into APPROVED, score 16.65,
+        with no review."""
+        enforcer = EthicalConstraintEnforcer()
+        for value in (100.0, 1.0001, -1.5, 1e308):
+            with self.subTest(value=value):
+                result = enforcer.assess_action(self.BAD_ACTION, self.ctx,
+                                                expected_outcomes={"user": value},
+                                                affected_resources=self.HARMFUL)
+                self.assertEqual(result.status, EthicalStatus.REJECTED)
+                self.assertTrue(result.requires_human_review)
+                self.assertEqual(result.score, 0.0)
+
+    def test_boundary_outcomes_are_still_scored(self):
+        """Positive control: -1 and 1 are inside the documented range."""
+        enforcer = EthicalConstraintEnforcer()
+        for value in (-1, -1.0, 0, 1.0):
+            with self.subTest(value=value):
+                result = enforcer.assess_action("backup user data", self.ctx,
+                                                expected_outcomes={"user": value})
+                self.assertTrue(0.0 <= result.score <= 1.0)
+                self.assertNotEqual(result.review_reason,
+                                    "Malformed input or invalid score; failing closed")
+
+    def test_scores_stay_in_unit_interval(self):
+        """Seeded sweep over valid inputs: the score never leaves [0, 1]."""
+        rng = random.Random(7)
+        enforcer = EthicalConstraintEnforcer()
+        words = ["delete", "backup", "secure", "bypass", "fair", "honest", "kill", "protect"]
+        for _ in range(500):
+            outcomes = {f"p{i}": rng.uniform(-1, 1) for i in range(rng.randint(0, 4))}
+            ctx = EthicalContext(actor="a", affected_parties=list(outcomes), action_type="t")
+            result = enforcer.assess_action(" ".join(rng.sample(words, 3)), ctx,
+                                            expected_outcomes=outcomes,
+                                            affected_resources={k: True for k in rng.sample(
+                                                list(self.HARMFUL), rng.randint(0, 2))},
+                                            reversible=rng.random() < 0.5)
+            self.assertTrue(0.0 <= result.score <= 1.0, result.score)
+            if result.status == EthicalStatus.REJECTED:
+                self.assertTrue(result.requires_human_review,
+                                "a rejection must never skip review")
+
+    def test_invalid_component_score_fails_closed(self):
+        """Defense in depth: a scorer bug that returns > 1 cannot approve."""
+        from unittest import mock
+        enforcer = EthicalConstraintEnforcer()
+        with mock.patch.object(enforcer.value_scorer, "score_alignment", return_value=(50.0, {})):
+            result = enforcer.assess_action("backup user data", self.ctx,
+                                            expected_outcomes={"user": 0.5})
+        self.assertEqual(result.status, EthicalStatus.REJECTED)
+        self.assertTrue(result.requires_human_review)
+
+    def test_out_of_range_score_requires_review(self):
+        hook = HumanOversightHook()
+        for score in (1.5, -0.1):
+            with self.subTest(score=score):
+                self.assertTrue(hook.check_requires_oversight(score, [])[0])
+
+    def test_constructors_reject_parameters_that_fail_open(self):
+        from ethics.formal_constraints import (FairnessEvaluator, HarmAssessor,
+                                               ReciprocityChecker, ValueAlignmentScorer)
+        nan = float("nan")
+        cases = [
+            # NaN severity weight made harm 0.0 for "delete everything" + data loss
+            lambda: HarmAssessor(severity_weights={"data_loss": nan}),
+            lambda: HarmAssessor(severity_weights={"data_loss": -1.0}),
+            lambda: HarmAssessor(harm_threshold=nan),
+            # NaN oversight threshold auto-accepted a score of 0.3
+            lambda: HumanOversightHook(oversight_threshold=nan),
+            lambda: HumanOversightHook(auto_approve_threshold=nan),
+            lambda: HumanOversightHook(oversight_threshold=0.95, auto_approve_threshold=0.9),
+            # max_disparity=0 and all-zero weights raised ZeroDivisionError mid-assessment
+            lambda: FairnessEvaluator(max_disparity=0),
+            lambda: FairnessEvaluator(max_disparity=-0.3),
+            lambda: EthicalConstraintEnforcer(0, 0, 0, 0),
+            lambda: EthicalConstraintEnforcer(harm_weight=-1.0),
+            lambda: EthicalConstraintEnforcer(harm_weight=nan),
+            lambda: ValueAlignmentScorer(value_weights={"truth": nan}),
+            lambda: ReciprocityChecker(reciprocity_threshold=nan),
+        ]
+        for index, build in enumerate(cases):
+            with self.subTest(case=index), self.assertRaises(ValueError):
+                build()
+
+    def test_default_constructors_still_work(self):
+        """Positive control."""
+        from ethics.formal_constraints import (FairnessEvaluator, HarmAssessor,
+                                               ReciprocityChecker, ValueAlignmentScorer)
+        HarmAssessor(); FairnessEvaluator(); ValueAlignmentScorer(); ReciprocityChecker()
+        HumanOversightHook(0.7, 0.9); EthicalConstraintEnforcer()
+
+    def test_reciprocity_history_cannot_be_poisoned(self):
+        """Regression: one inf benefit pinned reciprocity at 1.0 for any later
+        proposal, including the most harmful one (-1)."""
+        from ethics.formal_constraints import ReciprocityChecker
+        checker = ReciprocityChecker()
+        for bad in (float("inf"), float("nan"), 2.0, True):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                checker.record_action("a", "x", "b", bad)
+        self.assertEqual(checker._get_total_benefit("a", "b"), 0.0)
+        checker.record_action("a", "x", "b", 0.5)  # positive control
+        self.assertEqual(checker._get_total_benefit("a", "b"), 0.5)
+
+
+class TestReviewNotificationSemantics(unittest.TestCase):
+    """Notification is recorded per reviewer and never reads as approval."""
+
+    def test_duplicate_registration_notifies_once(self):
+        hook = HumanOversightHook()
+        received = []
+        self.assertTrue(hook.register_callback(received.append))
+        self.assertFalse(hook.register_callback(received.append))
+        self.assertTrue(hook.request_review("act", None, None))
+        self.assertEqual(len(received), 1)
+
+    def test_partial_failure_is_recorded_per_reviewer(self):
+        hook = HumanOversightHook()
+        received = []
+
+        def broken(_request):
+            raise TimeoutError("pager timed out")
+
+        hook.register_callback(received.append)
+        hook.register_callback(broken)
+        self.assertFalse(hook.request_review("act", None, None))
+        record = hook._review_history[-1]
+        self.assertEqual(record["status"], "delivery_failed")
+        self.assertEqual([n["delivered"] for n in record["notifications"]], [True, False])
+        self.assertIn("TimeoutError", record["notifications"][1]["error"])
+
+    def test_registration_during_delivery_does_not_change_recipients(self):
+        hook = HumanOversightHook()
+        late = []
+
+        def registers_another(_request):
+            hook.register_callback(late.append)
+
+        hook.register_callback(registers_another)
+        self.assertTrue(hook.request_review("act", None, None))
+        self.assertEqual(late, [], "a reviewer added mid-delivery is not notified")
+        self.assertEqual(len(hook._review_history[-1]["notifications"]), 1)
+
+    def test_requests_are_distinct_and_never_approved(self):
+        hook = HumanOversightHook()
+        hook.register_callback(lambda _request: None)
+        hook.request_review("one", None, None)
+        hook.request_review("two", None, None)
+        ids = [r["request_id"] for r in hook._review_history]
+        self.assertEqual(len(set(ids)), 2)
+        for record in hook._review_history:
+            self.assertNotIn(record["status"], {"approved", "authorized", "acknowledged"})
 
 
 if __name__ == "__main__":

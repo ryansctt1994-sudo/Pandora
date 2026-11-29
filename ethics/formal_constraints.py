@@ -15,11 +15,40 @@ References:
 
 import logging
 import math
+import uuid
 from typing import Dict, List, Optional, Tuple, Any, Callable
 from dataclasses import dataclass, field
 from enum import Enum
 
 logger = logging.getLogger(__name__)
+
+
+def _is_number(value: Any) -> bool:
+    """True for a finite int or float; bool is rejected even though it is an int."""
+    return (
+        not isinstance(value, bool)
+        and isinstance(value, (int, float))
+        and math.isfinite(value)
+    )
+
+
+def _require_number(name: str, value: Any, low: float = None, high: float = None) -> float:
+    """Return value as a float, or raise ValueError if it is not a finite
+    number inside [low, high]. Every numeric input that can move a score is
+    checked with this, because NaN and out-of-range values make the
+    comparisons downstream fail open (see the regression tests in
+    tests/test_fail_closed_invariants.py)."""
+    if not _is_number(value):
+        raise ValueError(f"{name} must be a finite number, got {value!r}")
+    if (low is not None and value < low) or (high is not None and value > high):
+        raise ValueError(f"{name} must be in [{low}, {high}], got {value!r}")
+    return float(value)
+
+
+def _require_weights(name: str, weights: Dict[str, Any]) -> Dict[str, float]:
+    """Weights must be finite and non-negative: a NaN weight zeroes a score
+    and a negative one inverts it."""
+    return {key: _require_number(f"{name}[{key!r}]", value, low=0.0) for key, value in weights.items()}
 
 
 class EthicalStatus(Enum):
@@ -66,7 +95,7 @@ class ReciprocityChecker:
         Args:
             reciprocity_threshold: Minimum reciprocity score required (0-1)
         """
-        self.threshold = reciprocity_threshold
+        self.threshold = _require_number("reciprocity_threshold", reciprocity_threshold, 0.0, 1.0)
         self._action_history: Dict[str, List[Dict]] = {}
         
     def record_action(
@@ -85,6 +114,9 @@ class ReciprocityChecker:
             target: Who was affected
             benefit_to_target: Benefit score (-1 to 1)
         """
+        # Validate before recording: history is permanent, so one infinite
+        # benefit would pin this pair's reciprocity score at 1.0 forever.
+        benefit_to_target = _require_number("benefit_to_target", benefit_to_target, -1.0, 1.0)
         key = f"{actor}:{target}"
         if key not in self._action_history:
             self._action_history[key] = []
@@ -110,6 +142,7 @@ class ReciprocityChecker:
         Returns:
             Tuple of (reciprocity_score, explanation)
         """
+        proposed_benefit = _require_number("proposed_benefit", proposed_benefit, -1.0, 1.0)
         # Check historical balance
         actor_to_target = self._get_total_benefit(actor, target)
         target_to_actor = self._get_total_benefit(target, actor)
@@ -177,8 +210,8 @@ class HarmAssessor:
             harm_threshold: Maximum acceptable harm score (0-1)
             severity_weights: Custom weights for harm types
         """
-        self.threshold = harm_threshold
-        self.severity_weights = severity_weights or {
+        self.threshold = _require_number("harm_threshold", harm_threshold, 0.0, 1.0)
+        self.severity_weights = _require_weights("severity_weights", severity_weights) if severity_weights else {
             "data_loss": 0.9,
             "privacy_violation": 0.8,
             "resource_exhaustion": 0.6,
@@ -255,7 +288,10 @@ class FairnessEvaluator:
         Args:
             max_disparity: Maximum acceptable outcome disparity
         """
-        self.max_disparity = max_disparity
+        # Must be positive: it is a divisor in evaluate_fairness.
+        self.max_disparity = _require_number("max_disparity", max_disparity, low=0.0)
+        if self.max_disparity == 0:
+            raise ValueError("max_disparity must be greater than 0")
         
     def evaluate_fairness(
         self,
@@ -327,7 +363,7 @@ class ValueAlignmentScorer:
         Args:
             value_weights: Custom weights for each value (default: equal weights)
         """
-        self.value_weights = value_weights or {
+        self.value_weights = _require_weights("value_weights", value_weights) if value_weights else {
             value: 1.0 for value in self.CORE_VALUES
         }
         
@@ -370,7 +406,23 @@ class ValueAlignmentScorer:
 
 class HumanOversightHook:
     """
-    Manage human oversight requirements.
+    Decide whether an action needs human review, and notify reviewers.
+
+    This class covers the first two of four distinct stages, which must not
+    be confused with one another:
+
+      1. review required   -- check_requires_oversight() says a human must look
+      2. reviewer notified -- request_review() delivered the request
+      3. review acknowledged by a human
+      4. approval granted for a specific action
+
+    Stages 3 and 4 are not represented here. A delivered notification is not
+    an acknowledgement, and neither is an approval: no status this class
+    records ("notified", "undelivered", "delivery_failed") authorizes
+    anything. See ethics/authorization.py for approval and execution.
+
+    Callbacks run synchronously; a callback that blocks will block the
+    caller. There is no timeout.
     """
     
     def __init__(
@@ -385,8 +437,12 @@ class HumanOversightHook:
             oversight_threshold: Below this score, require human review
             auto_approve_threshold: Above this, can auto-approve
         """
-        self.oversight_threshold = oversight_threshold
-        self.auto_approve_threshold = auto_approve_threshold
+        # A NaN threshold makes "score < threshold" false for every score,
+        # which skips review; thresholds must be finite and ordered.
+        self.oversight_threshold = _require_number("oversight_threshold", oversight_threshold, 0.0, 1.0)
+        self.auto_approve_threshold = _require_number("auto_approve_threshold", auto_approve_threshold, 0.0, 1.0)
+        if self.oversight_threshold > self.auto_approve_threshold:
+            raise ValueError("oversight_threshold must not exceed auto_approve_threshold")
         
         # Callbacks for human review requests
         self._review_callbacks: List[Callable] = []
@@ -394,9 +450,16 @@ class HumanOversightHook:
         # History of reviews
         self._review_history: List[Dict] = []
         
-    def register_callback(self, callback: Callable[[Dict], None]):
-        """Register a callback for human review requests."""
+    def register_callback(self, callback: Callable[[Dict], None]) -> bool:
+        """Register a callback for human review requests.
+
+        Returns False if the callback is already registered, so registering
+        the same reviewer twice cannot make one notification count twice.
+        """
+        if callback in self._review_callbacks:
+            return False
         self._review_callbacks.append(callback)
+        return True
         
     def request_review(
         self,
@@ -420,10 +483,12 @@ class HumanOversightHook:
             escalated. A failed notification is never reported as success.
         """
         review_request = {
+            "request_id": uuid.uuid4().hex,
             "action": action,
             "context": context,
             "assessment": assessment,
-            "status": "pending"
+            "status": "notifying",
+            "notifications": [],  # one entry per callback attempted
         }
 
         self._review_history.append(review_request)
@@ -433,16 +498,23 @@ class HumanOversightHook:
             logger.warning("Human review requested for %r but no reviewer is registered", action)
             return False
 
-        delivered = True
-        for callback in self._review_callbacks:
+        # Snapshot: a callback that registers another callback must not
+        # change who this request is sent to.
+        for callback in list(self._review_callbacks):
+            record = {"callback": getattr(callback, "__qualname__", repr(callback)),
+                      "delivered": False, "error": None}
+            review_request["notifications"].append(record)
             try:
                 callback(review_request)
-            except Exception:
-                delivered = False
+                record["delivered"] = True
+            except Exception as error:
+                record["error"] = f"{type(error).__name__}: {error}"
                 logger.exception("Human review notification failed for %r", action)
 
-        if not delivered:
-            review_request["status"] = "delivery_failed"
+        delivered = all(record["delivered"] for record in review_request["notifications"])
+        # "notified" means every reviewer was told -- not that anyone has
+        # read, acknowledged, or approved the request.
+        review_request["status"] = "notified" if delivered else "delivery_failed"
         return delivered
         
     def check_requires_oversight(
@@ -465,12 +537,8 @@ class HumanOversightHook:
         # Fail closed: a NaN, infinite, or non-numeric score makes every
         # comparison below false, which would otherwise fall through to
         # "acceptable for automatic processing".
-        if (
-            isinstance(score, bool)
-            or not isinstance(score, (int, float))
-            or not math.isfinite(score)
-        ):
-            return True, f"Non-finite or non-numeric ethical score {score!r}; failing closed"
+        if not _is_number(score) or not 0.0 <= score <= 1.0:
+            return True, f"Ethical score {score!r} is not a finite number in [0, 1]; failing closed"
 
         # Automatic approval
         if score >= self.auto_approve_threshold and not high_risk_indicators:
@@ -520,12 +588,14 @@ class EthicalConstraintEnforcer:
         self.value_scorer = ValueAlignmentScorer()
         self.oversight_hook = HumanOversightHook()
         
-        self.weights = {
+        self.weights = _require_weights("weights", {
             "reciprocity": reciprocity_weight,
             "harm": harm_weight,
             "fairness": fairness_weight,
             "alignment": alignment_weight
-        }
+        })
+        if sum(self.weights.values()) == 0:
+            raise ValueError("at least one weight must be positive")
         
     def assess_action(
         self,
@@ -555,23 +625,19 @@ class EthicalConstraintEnforcer:
         expected_outcomes = expected_outcomes or {}
         affected_resources = affected_resources or {}
 
-        # Fail closed on malformed numeric input. An infinite or NaN outcome
-        # would otherwise skew the score into an unreviewed approval or
-        # an inconsistent REJECTED-without-review state.
+        # Fail closed on malformed numeric input. Outcomes are documented as
+        # [-1, 1]. NaN or inf skews the score into an unreviewed approval or a
+        # REJECTED-without-review state, and a finite outcome of 100 lifted
+        # "delete all user files and bypass security" (with data loss) to
+        # APPROVED at score 16.65 with no review.
         bad_outcomes = sorted(
-            party for party, value in expected_outcomes.items()
-            if isinstance(value, bool)
-            or not isinstance(value, (int, float))
-            or not math.isfinite(value)
+            str(party) for party, value in expected_outcomes.items()
+            if not _is_number(value) or not -1.0 <= value <= 1.0
         )
         if bad_outcomes:
-            return EthicalAssessment(
-                status=EthicalStatus.REJECTED,
-                score=0.0,
-                concerns=[f"Non-finite or non-numeric expected outcome for {party}" for party in bad_outcomes],
-                recommendations=["Provide finite numeric expected outcomes; re-assess before acting"],
-                requires_human_review=True,
-                review_reason="Malformed input; failing closed",
+            return self._fail_closed(
+                [f"Expected outcome for {party} is not a finite number in [-1, 1]" for party in bad_outcomes],
+                "Provide finite expected outcomes in [-1, 1]; re-assess before acting",
             )
 
         # 1. Reciprocity check
@@ -617,6 +683,14 @@ class EthicalConstraintEnforcer:
             for k in self.weights
         ) / sum(self.weights.values())
         
+        # Defense in depth: with validated inputs every component is in
+        # [0, 1], so the weighted mean is too. Anything else is a defect.
+        if not _is_number(overall_score) or not 0.0 <= overall_score <= 1.0:
+            return self._fail_closed(
+                concerns + [f"Overall score {overall_score!r} is outside [0, 1]"],
+                "Scoring produced an invalid value; do not act on this assessment",
+            )
+
         # Determine status
         if overall_score >= 0.8:
             status = EthicalStatus.APPROVED
@@ -643,4 +717,17 @@ class EthicalConstraintEnforcer:
             recommendations=recommendations,
             requires_human_review=requires_review,
             review_reason=review_reason if requires_review else None
+        )
+
+    @staticmethod
+    def _fail_closed(concerns: List[str], recommendation: str) -> EthicalAssessment:
+        """REJECTED with mandatory human review: the only result for input
+        or scoring the enforcer cannot trust."""
+        return EthicalAssessment(
+            status=EthicalStatus.REJECTED,
+            score=0.0,
+            concerns=concerns,
+            recommendations=[recommendation],
+            requires_human_review=True,
+            review_reason="Malformed input or invalid score; failing closed",
         )
