@@ -11,8 +11,8 @@ file at a relative path under its root with bytes whose hash matches the
 approved change. It refuses absolute paths, "..", empty components,
 symlinks anywhere on the path, and non-regular targets; it checks the path
 again at execution time; and it writes atomically (temporary file in the same
-directory, fsync, rename). It cannot delete, chmod, or touch anything outside
-the root.
+directory, fsync, rename). It exposes no delete or chmod operation. Descriptor-relative writes mitigate
+symlink substitution; trusted root ancestry and OS isolation remain required.
 
 Isolation is at the API level: the executor runs in the caller's process,
 with the caller's OS permissions. Running it as a separate user or process
@@ -23,7 +23,8 @@ import hashlib
 import json
 import os
 import stat
-import tempfile
+import secrets
+from contextlib import contextmanager
 from dataclasses import dataclass
 from typing import Callable, Dict
 
@@ -106,6 +107,40 @@ class ProtectedFileExecutor:
             raise ExecutorError(f"path {path!r} leaves the protected root")
         return target
 
+    @contextmanager
+    def _parent_fd(self, path: str):
+        # The root and its ancestors must be provisioned by a trusted operator.
+        # Descendants are opened without following symlinks. No fallback to
+        # pathname-based writes is permitted on unsupported platforms.
+        if os.name != "posix" or not all(hasattr(os, k) for k in
+                ("O_DIRECTORY", "O_NOFOLLOW", "O_NONBLOCK")):
+            raise ExecutorError("descriptor-relative execution is unavailable")
+        self.check_path(path)
+        flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
+        parts = path.split("/")
+        fd = None
+        try:
+            fd = os.open(self.root, flags)
+            for part in parts[:-1]:
+                child = os.open(part, flags, dir_fd=fd)
+                os.close(fd)
+                fd = child
+            yield fd, parts[-1]
+        except OSError as error:
+            raise ExecutorError(f"descriptor-relative operation failed: {error}") from error
+        finally:
+            if fd is not None:
+                os.close(fd)
+
+    @staticmethod
+    def _check_target(fd, name):
+        try:
+            mode = os.stat(name, dir_fd=fd, follow_symlinks=False).st_mode
+        except FileNotFoundError:
+            return
+        if not stat.S_ISREG(mode):
+            raise ExecutorError("target is not a regular file")
+
     def operation(self, change: FileChange, content: bytes) -> Callable[[], Dict[str, str]]:
         """Build the single operation the gate will run under a permit."""
         if not isinstance(content, bytes) or sha256_bytes(content) != change.sha256 \
@@ -114,34 +149,36 @@ class ProtectedFileExecutor:
         self.check_path(change.path)
 
         def write() -> Dict[str, str]:
-            # Checked again at execution time: the tree may have changed since approval.
-            target = self.check_path(change.path)
             if sha256_bytes(content) != change.sha256:
                 raise ExecutorError("content changed after approval")
-            directory = os.path.dirname(target)
-            fd, temporary = tempfile.mkstemp(dir=directory, prefix=".pandora-")
-            try:
-                with os.fdopen(fd, "wb") as handle:
-                    handle.write(content)
-                    handle.flush()
-                    os.fsync(handle.fileno())
-                os.replace(temporary, target)
-            except BaseException:
-                if os.path.exists(temporary):
-                    os.unlink(temporary)
-                raise
-            dir_fd = os.open(directory, os.O_RDONLY)
-            try:
-                os.fsync(dir_fd)
-            finally:
-                os.close(dir_fd)
+            with self._parent_fd(change.path) as (directory, target):
+                self._check_target(directory, target)
+                temporary = ".pandora-" + secrets.token_hex(16)
+                fd = os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW,
+                             0o600, dir_fd=directory)
+                try:
+                    with os.fdopen(fd, "wb") as handle:
+                        handle.write(content)
+                        handle.flush()
+                        os.fsync(handle.fileno())
+                    self._check_target(directory, target)
+                    os.replace(temporary, target, src_dir_fd=directory, dst_dir_fd=directory)
+                except BaseException:
+                    try:
+                        os.unlink(temporary, dir_fd=directory)
+                    except FileNotFoundError:
+                        pass
+                    raise
+                os.fsync(directory)
             return {"path": change.path, "sha256": change.sha256}
 
         return write
 
     def observe(self, change: FileChange) -> str:
-        """Read the file back and return its SHA-256: evidence of the effect,
-        independent of the operation's own return value."""
-        target = self.check_path(change.path)
-        with open(target, "rb") as handle:
-            return sha256_bytes(handle.read())
+        """Read through a pinned directory without following a final symlink."""
+        with self._parent_fd(change.path) as (directory, target):
+            fd = os.open(target, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=directory)
+            with os.fdopen(fd, "rb") as handle:
+                if not stat.S_ISREG(os.fstat(handle.fileno()).st_mode):
+                    raise ExecutorError("observed target is not a regular file")
+                return sha256_bytes(handle.read())
